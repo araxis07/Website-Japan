@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { createPortal } from 'react-dom'
 import {
   createContext,
   useContext,
@@ -77,6 +78,7 @@ type Context = {
   draftTarget: string | null
   clearDraftTarget: (missing?: boolean) => void
   downloadRaw: () => void
+  setFeedbackHost: (host: HTMLElement | null) => void
 }
 const TripContext = createContext<Context | null>(null)
 const TripCopyContext = createContext<Pick<Context, 'lang' | 'tools'> | null>(null)
@@ -105,6 +107,7 @@ export default function TripProvider({
 }) {
   const router = useRouter()
   const writing = useSyncExternalStore(subscribeStorageWrites, hasPendingStorageWrite, () => false)
+  const [feedbackHost, setFeedbackHost] = useState<HTMLElement | null>(null)
   const [draftTarget, setDraftTarget] = useState<string | null>(null)
   const staticCopy = useMemo(() => ({ lang, tools }), [lang, tools])
   const draftRaw = useSyncExternalStore(
@@ -145,17 +148,22 @@ export default function TripProvider({
     sequence: 0,
   })
   const feedbackPanel = useRef<HTMLDivElement>(null)
+  const errorPanel = useRef<HTMLDivElement>(null)
   const notices = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = notices.current
-    if (!element) return
+    if (!element || feedbackHost) return
     const root = document.documentElement
     const measure = () => root.style.setProperty('--trip-notices-height', `${element.getBoundingClientRect().height}px`)
     const observer = new ResizeObserver(measure)
     measure()
     observer.observe(element)
     return () => { observer.disconnect(); root.style.removeProperty('--trip-notices-height') }
-  }, [])
+  }, [feedbackHost])
+  useEffect(() => {
+    if (feedbackHost && feedback.error)
+      errorPanel.current?.scrollIntoView({ block: 'nearest' })
+  }, [feedback.error, feedback.sequence, feedbackHost])
   const clearDraftTarget = useCallback((missing = false) => {
     setDraftTarget(null)
     if (missing)
@@ -215,7 +223,7 @@ export default function TripProvider({
       window.clearTimeout(timer)
       events.forEach((event) => panel.removeEventListener(event, restart))
     }
-  }, [feedback.message, feedback.sequence])
+  }, [feedback.message, feedback.sequence, feedbackHost])
   const persist = (next: Trip, message: string, group: typeof edit.current, committed: (effect: () => void) => void) => {
     const validated = parseTrip(JSON.stringify(next))
     if (!validated) {
@@ -283,6 +291,70 @@ export default function TripProvider({
       : raw !== null && !trip
         ? copy.invalid
         : feedback.error
+  const notifications = (
+      <div className="trip-notices" ref={notices}>
+        {Object.keys(drafts).length > 0 && (
+          <details className="trip-drafts" id="trip-drafts">
+            <summary>{tools.pendingDrafts}</summary>
+            <ul>
+              {Object.entries(drafts).map(([key, draft]) => (
+                <li key={key}>
+                  {draft.label}
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      const panel = event.currentTarget.closest('details')
+                      if (panel) panel.open = false
+                      setDraftTarget(key)
+                      const path = `/${lang}/my-trip`
+                      if (window.location.pathname !== path) router.push(path)
+                    }}
+                  >
+                    {tools.returnToField}
+                  </button>
+                  <button type="button" onClick={() => writeDraft(key, null)}>
+                    {tools.discardDraft}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <div className="trip-feedback" role="status" ref={feedbackPanel} tabIndex={-1}>
+          {feedback.message && <span key={feedback.sequence}>{feedback.message}</span>}
+          {feedback.message && history && (
+            <button
+              type="button"
+              onClick={async (event) => {
+                const button = event.currentTarget
+                await undo()
+                requestAnimationFrame(() => {
+                  if (
+                    feedbackHost?.contains(feedbackPanel.current) &&
+                    !button.isConnected && document.activeElement === document.body
+                  ) feedbackPanel.current?.focus({ preventScroll: true })
+                })
+              }}
+              disabled={writing}
+            >
+              {tools.undo}
+            </button>
+          )}
+        </div>
+        {feedback.error && (
+          <div className="trip-error-toast" role="alert" ref={errorPanel}>
+            {feedback.error}
+            <button
+              type="button"
+              aria-label={copy.dismiss}
+              onClick={() => showFeedback('', '')}
+            >
+              ×
+            </button>
+          </div>
+        )}
+      </div>
+  )
   return (
     <TripContext.Provider
       value={{
@@ -295,6 +367,7 @@ export default function TripProvider({
         lang,
         tools,
         noticeAreaNames,
+        setFeedbackHost,
         undo,
         canUndo: Boolean(history),
         undoLabel: history?.label || '',
@@ -367,55 +440,7 @@ export default function TripProvider({
       <TripCopyContext.Provider value={staticCopy}>
         {children}
       </TripCopyContext.Provider>
-      <div className="trip-notices" ref={notices}>
-        {Object.keys(drafts).length > 0 && (
-          <details className="trip-drafts" id="trip-drafts">
-            <summary>{tools.pendingDrafts}</summary>
-            <ul>
-              {Object.entries(drafts).map(([key, draft]) => (
-                <li key={key}>
-                  {draft.label}
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      const panel = event.currentTarget.closest('details')
-                      if (panel) panel.open = false
-                      setDraftTarget(key)
-                      const path = `/${lang}/my-trip`
-                      if (window.location.pathname !== path) router.push(path)
-                    }}
-                  >
-                    {tools.returnToField}
-                  </button>
-                  <button type="button" onClick={() => writeDraft(key, null)}>
-                    {tools.discardDraft}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-        <div className="trip-feedback" role="status" ref={feedbackPanel}>
-          {feedback.message && <span key={feedback.sequence}>{feedback.message}</span>}
-          {feedback.message && history && (
-            <button type="button" onClick={undo} disabled={writing}>
-              {tools.undo}
-            </button>
-          )}
-        </div>
-        {feedback.error && (
-          <div className="trip-error-toast" role="alert">
-            {feedback.error}
-            <button
-              type="button"
-              aria-label={copy.dismiss}
-              onClick={() => showFeedback('', '')}
-            >
-              ×
-            </button>
-          </div>
-        )}
-      </div>
+      {feedbackHost ? createPortal(notifications, feedbackHost) : notifications}
     </TripContext.Provider>
   )
 }

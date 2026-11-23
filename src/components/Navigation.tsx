@@ -32,7 +32,34 @@ export default function Navigation({
   const toggle = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
   const suffix = usePageLocation()
+  const current = (href: string) => {
+    const [route, hash] = href.split('#')
+    const path = route.split('?')[0]
+    if (hash)
+      return pathname === path && suffix.split('#')[1] === hash
+        ? 'location'
+        : undefined
+    return (pathname === path &&
+      !(path === `/${lang}/first-visit` && suffix.endsWith('#help'))) ||
+      (path === `/${lang}/explore` &&
+        pathname.startsWith(`/${lang}/prefectures/`))
+      ? 'page'
+      : undefined
+  }
   const closeMenu = () => setOpen(false)
+  const navigate = (event: { preventDefault: () => void }, href: string) => {
+    closeMenu()
+    const destination = new URL(href, window.location.href)
+    if (
+      destination.pathname === window.location.pathname &&
+      destination.search === window.location.search &&
+      destination.hash !== window.location.hash
+    ) {
+      event.preventDefault()
+      // Native fragment changes notify location subscribers; Next pushes do not.
+      window.location.hash = destination.hash
+    }
+  }
   useEffect(() => {
     const element = header.current
     if (!element) return
@@ -82,7 +109,7 @@ export default function Navigation({
         <style>{'.site-header{position:static}'}</style>
       </noscript>
       <div className="container header-inner">
-        <Link href={`/${lang}`} className="brand" onNavigate={closeMenu}>
+        <Link href={`/${lang}`} className="brand" onNavigate={(event) => navigate(event, `/${lang}`)}>
           <BrandMark />
           <span>
             <strong>{dict.brand}</strong>
@@ -94,20 +121,17 @@ export default function Navigation({
             <Link
               key={href}
               href={href}
-              onNavigate={closeMenu}
-              aria-current={
-                pathname === href ||
-                (href.endsWith('/explore') &&
-                  pathname.includes('/prefectures/')) ||
-                (href.endsWith('#journeys') && suffix.endsWith('#journeys'))
-                  ? 'page'
-                  : undefined
-              }
+              onNavigate={(event) => navigate(event, href)}
+              aria-current={current(href)}
             >
               {label}
             </Link>
           ))}
-          <Link href={`/${lang}/first-visit#help`} onNavigate={closeMenu}>
+          <Link
+            href={`/${lang}/first-visit#help`}
+            aria-current={current(`/${lang}/first-visit#help`)}
+            onNavigate={(event) => navigate(event, `/${lang}/first-visit#help`)}
+          >
             {dict.tools.emergency}
           </Link>
         </nav>
@@ -116,8 +140,8 @@ export default function Navigation({
           <Link
             className="header-trip"
             href={`/${lang}/my-trip`}
-            aria-current={pathname === `/${lang}/my-trip` ? 'page' : undefined}
-            onNavigate={closeMenu}
+            aria-current={current(`/${lang}/my-trip`)}
+            onNavigate={(event) => navigate(event, `/${lang}/my-trip`)}
           >
             {dict.trip.title}
           </Link>
@@ -167,23 +191,24 @@ export default function Navigation({
       <nav className="mobile-task-nav" aria-label={dict.beginner.heading}>
         <Link
           href={`/${lang}/explore?scope=places&view=list`}
-          aria-current={pathname === `/${lang}/explore` ? 'page' : undefined}
-          onNavigate={closeMenu}
+          aria-current={current(`/${lang}/explore`)}
+          onNavigate={(event) => navigate(event, `/${lang}/explore?scope=places&view=list`)}
         >
           <Icon name="search" />
           {dict.tools.place}
         </Link>
         <Link
           href={`/${lang}/my-trip`}
-          aria-current={pathname === `/${lang}/my-trip` ? 'page' : undefined}
-          onNavigate={closeMenu}
+          aria-current={current(`/${lang}/my-trip`)}
+          onNavigate={(event) => navigate(event, `/${lang}/my-trip`)}
         >
           {dict.trip.title}
         </Link>
         <Link
           href={`/${lang}/first-visit#help`}
           aria-label={dict.tools.emergency}
-          onNavigate={closeMenu}
+          aria-current={current(`/${lang}/first-visit#help`)}
+          onNavigate={(event) => navigate(event, `/${lang}/first-visit#help`)}
         >
           {dict.navigation.helpShort}
         </Link>
@@ -195,12 +220,21 @@ export default function Navigation({
         aria-label={dict.navigation.label}
       >
         {links.map(({ href, label }) => (
-          <Link key={href} href={href} onNavigate={closeMenu}>
+          <Link
+            key={href}
+            href={href}
+            aria-current={current(href)}
+            onNavigate={(event) => navigate(event, href)}
+          >
             {label}
             <Icon name="arrow" />
           </Link>
         ))}
-        <Link href={`/${lang}/first-visit#help`} onNavigate={closeMenu}>
+        <Link
+          href={`/${lang}/first-visit#help`}
+          aria-current={current(`/${lang}/first-visit#help`)}
+          onNavigate={(event) => navigate(event, `/${lang}/first-visit#help`)}
+        >
           {dict.tools.emergency}
         </Link>
       </nav>

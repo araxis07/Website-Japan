@@ -302,10 +302,10 @@ summary:focus-visible,
   transition: transform 0.3s;
 }
 .desktop-navigation > a:hover::after,
-.desktop-navigation > a[aria-current='page']::after {
+.desktop-navigation > a[aria-current]::after {
   transform: scaleX(1);
 }
-.site-header a[aria-current='page'] {
+.site-header a[aria-current] {
   color: var(--red);
 }
 .desktop-navigation .nav-plan {

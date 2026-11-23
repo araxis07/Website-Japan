@@ -1,0 +1,25 @@
+# Empty-trip navigation, modal recovery and source maintenance — 24 November 2026
+
+Four specialist agents owned UI, source/localization review, performance and QA/security. The lead owned TripProvider integration, builds, final review and delivery. File ownership separated component, data and test writes; the pre-existing generated `next-env.d.ts` change is excluded from the commit.
+
+## Visitor changes
+
+- Homepage Travel today now resolves for a fresh empty trip after hydration. The travel-day overview appears on the requested hash, opens and focuses its summary; the ordinary empty editor stays compact. Existing editable-field focus and trip data are preserved.
+- Desktop, mobile-task and hamburger navigation share current-route semantics, including prefecture pages and exact help/journey hashes. Section links use `aria-current="location"`. Same-document fragment changes use native hash navigation, preserving back/forward behavior without patching history or router internals.
+- Mobile map details host the existing recovery/status/error controls through one React portal while open. The baseline Chromium diagnostic confirmed that the old external Undo was outside the modal and could not receive focus or a normal click. Closing or leaving restores notices to their normal location; repeated errors are revealed in the scrollable sheet. Undo retains its existing transaction and conflict checks, with bounded focus recovery when its focused button disappears.
+- [Source maintenance](source-review-2026-11-24.md) renews 29 existing field dates and adds two Fushimi Inari fields, with 27 existing locale-value corrections and 16 new values. The queue through December 3 falls from 35 to six fields in five venues. Ordinary Kiyomizu admission and Fushimi grounds hours/free ordinary admission name the actual city/tourism provenance. Ordinary booking and Fushimi accessibility are not inferred from those facts.
+- [Starter payload work](performance-2026-11-24.md) moves selection of the five public starter bases to the existing server page. Private plans stay in the browser. No account, dependency, service or deferred offline export was added.
+
+## Verification
+
+Final local checks passed: production build (477 static pages, `JrveSBT3UY8loQqBYI0a-`), lint, TypeScript, 39 targeted cases and 225 additional regressions across Chromium, mobile WebKit and Firefox (264 total). The first targeted runs exposed a real same-page hash navigation bug, which was fixed; new test selectors and cold-load/async-scroll assertions were also corrected without weakening their required outcome. Full and production-only dependency audits returned zero findings. The secret-pattern scan passed for 317 non-ignored files; source-link self-tests covered 232 unique URLs across seven source files and deployment self-tests covered eight locales. Those self-tests do not establish live production behavior or current truth of every source link. QA found no remaining defect or new security finding in the reviewed final diff. The pushed commit's Website quality checks provide the complete Linux browser-suite result. Test timeouts, retries, snapshot tolerances and storage guarantees were not weakened.
+
+The QA reviewer independently compared resolved content with `8bb4f96`: only the 29 existing field dates, one existing source URL, 27 existing localized values and 20 new Fushimi leaves changed. Event booking metadata, unrelated provenance, record dates, N/A reasons, identifiers and coordinates remain unchanged. The source author reviewed the full queue; QA independently spot-checked four primary sources. Neither is native-language or on-site certification.
+
+## Remaining acceptance and operations
+
+The [existing worksheet](visitor-acceptance.md) now includes empty-trip Travel today and saving/recovery while mobile map details stay open. Novice sessions, native-language review, VoiceOver/TalkBack, physical phones, OS file recovery, real calendar clients, on-site routes and deployed HTTPS/rollback remain **Not Run**. A phone opening an HTTP LAN address does not complete secure-context saving acceptance.
+
+No production origin, hosting, public tunnel, telemetry, paid map provider or repository protection setting was configured. Read-only GitHub checks on November 24 still report `main.protected: false` and zero active branch rules. Requiring PRs and `quality-complete` before main updates remains an owner workflow decision; direct push authorization does not select that policy. Dependency audits and bounded local checks do not certify deployed headers or absence of all security defects.
+
+Six cadence items remain: Osaka Museum booking November 29, then Kiyomizu hours, Kyoto Museum hours/admission, Marinepia hours and Toyama Glass Museum hours December 3. Separately, Kyoto Museum booking first expires November 30 and Kiyomizu booking December 1; their original periods and validity were not extended or retired early. The unavailable Fushimi accessibility leaflet remains an unresolved source, not evidence of a verified accessible route.

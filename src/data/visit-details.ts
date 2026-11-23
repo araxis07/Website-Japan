@@ -166,6 +166,26 @@ export const visitDetails: Record<string, Visit> = {
     },
   },
   'pref:kyoto:fushimi-inari-taisha': {
+    hours: {
+      "en": "Kyoto’s official tourism guide lists the shrine grounds as open 24 hours. This does not mean the offices, buildings or services operate around the clock; check current shrine notices.",
+      "ja": "京都の公式観光案内では境内は24時間参拝可能とされています。社務所・建物・各種受付が終日利用できる意味ではありません。最新の大社のお知らせを確認してください。",
+      "th": "คู่มือท่องเที่ยวทางการของเกียวโตระบุว่าเข้าสักการะในบริเวณศาลเจ้าได้ 24 ชั่วโมง ไม่ได้หมายความว่าสำนักงาน อาคาร หรือบริการต่าง ๆ เปิดตลอดเวลา โปรดตรวจประกาศล่าสุดของศาลเจ้า",
+      "ko": "교토 공식 관광 안내는 신사 경내를 24시간 참배할 수 있다고 안내합니다. 사무소, 건물, 서비스가 종일 운영된다는 뜻은 아닙니다. 신사의 최신 공지를 확인하세요.",
+      "zh-CN": "京都官方旅游指南列明神社境内可24小时参拜。这不表示办公室、建筑或服务全天开放；请查看神社的最新公告。",
+      "vi": "Hướng dẫn du lịch chính thức của Kyoto cho biết có thể tham bái trong khuôn viên đền 24 giờ. Điều này không có nghĩa các văn phòng, tòa nhà hay dịch vụ hoạt động suốt ngày đêm; hãy xem thông báo mới nhất của đền.",
+      "fr": "Le guide touristique officiel de Kyoto indique que l’enceinte du sanctuaire est ouverte 24 h/24. Les bureaux, bâtiments et services ne fonctionnent pas pour autant en continu ; consultez les avis récents du sanctuaire.",
+      "es": "La guía turística oficial de Kioto indica que el recinto del santuario está abierto las 24 horas. Esto no significa que las oficinas, edificios o servicios funcionen todo el día; consulte los avisos actuales del santuario.",
+    },
+    admission: {
+      "en": "Kyoto’s official tourism guide lists ordinary shrine visits as free. Special openings and services have separate conditions; check the shrine’s current notices.",
+      "ja": "京都の公式観光案内では通常の境内参拝は無料とされています。特別公開や各種サービスの条件は別途、最新の大社のお知らせで確認してください。",
+      "th": "คู่มือท่องเที่ยวทางการของเกียวโตระบุว่าการสักการะในบริเวณศาลเจ้าตามปกติไม่เสียค่าเข้า การเปิดชมพิเศษและบริการต่าง ๆ มีเงื่อนไขแยก โปรดตรวจประกาศล่าสุดของศาลเจ้า",
+      "ko": "교토 공식 관광 안내에 따르면 일반 경내 참배는 무료입니다. 특별 공개와 각종 서비스에는 별도 조건이 있으니 신사의 최신 공지를 확인하세요.",
+      "zh-CN": "京都官方旅游指南列明普通境内参拜免费。特别开放和各项服务另有条件；请查看神社的最新公告。",
+      "vi": "Hướng dẫn du lịch chính thức của Kyoto cho biết tham bái thông thường trong khuôn viên đền là miễn phí. Các đợt mở cửa đặc biệt và dịch vụ có điều kiện riêng; hãy xem thông báo mới nhất của đền.",
+      "fr": "Le guide touristique officiel de Kyoto indique que les visites ordinaires du sanctuaire sont gratuites. Les ouvertures spéciales et les services ont leurs propres conditions ; consultez les avis récents du sanctuaire.",
+      "es": "La guía turística oficial de Kioto indica que las visitas ordinarias al recinto del santuario son gratuitas. Las aperturas especiales y los servicios tienen condiciones propias; consulte los avisos actuales del santuario.",
+    },
     source: 'https://inari.jp/en/access/',
     reviewedAt: '2026-10-25',
     minutes: 90,
@@ -190,6 +210,14 @@ export const visitDetails: Record<string, Visit> = {
       "es": "Utilice el Romon (puerta principal) en el mapa oficial como punto de referencia para los terrenos del santuario inferior. El camino más allá de Senbon Torii continúa hacia Inariyama; Las direcciones de la estación no te llevan a la cima.",
     },
     fieldSources: {
+      hours: {
+        source: 'https://marutto.kyoto.travel/modelcourse/fushimi-kizuriv-cycling/',
+        reviewedAt: '2026-11-24',
+      },
+      admission: {
+        source: 'https://marutto.kyoto.travel/modelcourse/fushimi-kizuriv-cycling/',
+        reviewedAt: '2026-11-24',
+      },
       access: {
         source: 'https://inari.jp/en/access/',
         reviewedAt: '2026-10-31',
@@ -314,7 +342,7 @@ export const visitDetails: Record<string, Visit> = {
       },
       admission: {
         source: 'https://www.himejicastle.jp/en/',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
     },
   },
@@ -482,7 +510,7 @@ export const visitDetails: Record<string, Visit> = {
       admission: {
         source:
           'https://shiro-niwa.pref.ishikawa.lg.jp/kenrokuen-garden/e/info.html',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
       entrance: {
         source:
@@ -574,7 +602,7 @@ export const visitDetails: Record<string, Visit> = {
       },
       admission: {
         source: 'https://www.matsumoto-castle.jp/eng/info',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
       accessibility: {
         source: 'https://www.matsumoto-castle.jp/eng/faq',
@@ -974,14 +1002,14 @@ export const visitDetails: Record<string, Visit> = {
       "es": "2026: abre a las 06:00. Normalmente cierra a las 18:00; Julio-agosto cierra a las 18:30, excepto visitas nocturnas. Las visitas nocturnas del 27 de marzo al 5 de abril, del 14 al 16 de agosto y del 21 al 30 de noviembre cierran a las 21:30, última entrada a las 21:00. Consulte el calendario del templo para conocer otros años.",
     },
     admission: {
-      en: 'No group discount. The temple lists free entry for a disability-handbook holder and one companion on presenting the original. Confirm accepted documents and the regular admission price with the temple.',
-      ja: '団体割引はありません。障がい者手帳・療育手帳の原本提示で本人と付添1名は無料。通常の拝観料と手帳の適用条件は寺院に確認してください。',
-      th: 'ไม่มีส่วนลดหมู่คณะ วัดระบุว่ายกเว้นค่าเข้าให้ผู้แสดงสมุดประจำตัวผู้พิการฉบับจริงและผู้ติดตาม 1 คน สอบถามวัดเรื่องเอกสารที่รับและค่าเข้าปกติ',
-      "ko": "단체 할인은 없습니다. 장애인 수첩 원본을 제시하면 소지자와 동반자 1명이 무료로 입장할 수 있다고 안내되어 있습니다. 인정되는 서류와 일반 입장료는 사찰에 확인하세요.",
-      "zh-CN": "无团体优惠。寺方说明：残疾人手册持有人出示原件时，本人及一名陪同者可免费入场。请向寺方确认认可的证件和普通票价。",
-      "vi": "Không giảm giá theo nhóm. Ngôi chùa liệt kê quyền vào cửa miễn phí cho người giữ sổ tay khuyết tật và một người đi cùng xuất trình bản gốc. Xác nhận các giấy tờ đã được chấp nhận và giá vào cửa thông thường với chùa.",
-      "fr": "Pas de réduction de groupe. Le temple propose une entrée gratuite pour un titulaire d’un livret attestant le handicap et un accompagnateur sur présentation de l'original. Confirmez les documents acceptés et le prix d'entrée régulier auprès du temple.",
-      "es": "Sin descuento para grupos. El templo ofrece entrada gratuita para el titular de un certificado de discapacidad y un acompañante al presentar el original. Confirme los documentos aceptados y el precio de entrada regular con el templo.",
+      en: "Ordinary admission, listed by Kyoto City: adults ¥500; elementary/junior-high students ¥200. No group discount. The temple lists free entry for a disability-handbook holder and one companion on presenting the original; confirm accepted documents.",
+      ja: "京都市の案内による通常拝観料は大人500円、小中学生200円。団体割引なし。寺院は障がい者手帳・療育手帳の原本提示で本人と付添1名を無料と案内しています。適用書類は寺院に確認してください。",
+      th: "ค่าเข้าปกติตามข้อมูลเมืองเกียวโต: ผู้ใหญ่ 500 เยน นักเรียนประถม–มัธยมต้น 200 เยน ไม่มีส่วนลดหมู่คณะ วัดระบุว่าผู้ถือสมุดประจำตัวผู้พิการและผู้ติดตาม 1 คนเข้าฟรีเมื่อแสดงฉบับจริง โปรดสอบถามเอกสารที่รับกับวัด",
+      "ko": "교토시가 안내하는 일반 입장료는 성인 500엔, 초·중학생 200엔입니다. 단체 할인은 없습니다. 사찰은 장애인 수첩 원본 제시 시 본인과 동반자 1명이 무료라고 안내합니다. 인정되는 서류는 사찰에 확인하세요.",
+      "zh-CN": "京都市所列普通票价：成人500日元，小学生及初中生200日元。无团体优惠。寺方说明，出示残疾人手册原件时，本人及一名陪同者可免费入场；请向寺方确认认可的证件。",
+      "vi": "Vé tham quan thông thường theo Thành phố Kyoto: người lớn 500 yên; học sinh tiểu học và trung học cơ sở 200 yên. Không giảm giá theo nhóm. Chùa miễn phí cho người có sổ tay khuyết tật và một người đi cùng khi xuất trình bản gốc; hãy xác nhận giấy tờ được chấp nhận với chùa.",
+      "fr": "Tarif ordinaire indiqué par la ville de Kyoto : adultes 500 ¥ ; écoliers et collégiens 200 ¥. Pas de réduction de groupe. Le temple indique la gratuité pour le titulaire d’un livret attestant le handicap et un accompagnateur sur présentation de l’original ; confirmez les documents acceptés.",
+      "es": "Entrada ordinaria según la ciudad de Kioto: adultos 500 ¥; escolares de primaria y secundaria básica 200 ¥. Sin descuento para grupos. El templo indica entrada gratuita para el titular de un certificado de discapacidad y un acompañante al presentar el original; confirme los documentos aceptados.",
     },
     booking: {
       en: 'No reservation is needed for the 2026 special night viewings. For ordinary visits and other events, confirm the current requirements with the temple.',
@@ -1023,8 +1051,8 @@ export const visitDetails: Record<string, Visit> = {
         reviewedAt: '2026-11-03',
       },
       admission: {
-        source: 'https://www.kiyomizudera.or.jp/faq/',
-        reviewedAt: '2026-10-31',
+        source: 'https://ja.kyoto.travel/times/morning/article/single.php?id=84',
+        reviewedAt: '2026-11-24',
       },
       booking: {
         source: 'https://www.kiyomizudera.or.jp/event/yakan.php',
@@ -1292,15 +1320,15 @@ export const visitDetails: Record<string, Visit> = {
     fieldSources: {
       hours: {
         source: 'https://www.suizenji.or.jp/en/guide/',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
       admission: {
         source: 'https://www.suizenji.or.jp/en/guide/',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
       booking: {
         source: 'https://www.suizenji.or.jp/en/guide/',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
       entrance: {
         source: 'https://www.suizenji.or.jp/en/guide/',
@@ -1378,7 +1406,7 @@ export const visitDetails: Record<string, Visit> = {
     fieldSources: {
       booking: {
         source: 'https://www.visitnikko.jp/en/spots/nikko-toshogu-shrine/',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
     },
     booking: {
@@ -1408,11 +1436,11 @@ export const visitDetails: Record<string, Visit> = {
     fieldSources: {
       hours: {
         source: 'https://www.dazaifutenmangu.or.jp/',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
       admission: {
         source: 'https://www.dazaifutenmangu.or.jp/en/plan/faq/',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
     },
     hours: {
@@ -1453,11 +1481,11 @@ export const visitDetails: Record<string, Visit> = {
     fieldSources: {
       hours: {
         source: 'https://itsukushimajinja.jp/en/admission.html',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
       admission: {
         source: 'https://itsukushimajinja.jp/en/admission.html',
-        reviewedAt: '2026-10-27',
+        reviewedAt: '2026-11-24',
       },
     },
     hours: {
@@ -1476,8 +1504,8 @@ export const visitDetails: Record<string, Visit> = {
       th: 'ศาลเจ้า: ผู้ใหญ่ 300 เยน มัธยมปลาย 200 เยน ประถมและมัธยมต้น 100 เยน หอสมบัติและตั๋วรวมมีราคาแยก',
       "ko": "신사 입장료는 성인 300엔, 고등학생 200엔, 초·중학생 100엔입니다. 보물관과 통합 입장권의 요금은 다릅니다.",
       "zh-CN": "神社：成人300日元；高中生200日元；中小学生100日元。宝物馆和联票有所不同。",
-      "vi": "Đền thờ: người lớn ¥300; trung học 200 yên; tiểu học/trung học cơ sở 100 yên. Phòng kho báu và vé kết hợp khác nhau.",
-      "fr": "Sanctuaire : adultes 300 ¥ ; lycéen 200 ¥ ; élémentaire/secondaire 100 ¥. La Salle du Trésor et les billets combinés diffèrent.",
+      "vi": "Đền thờ: người lớn ¥300; trung học phổ thông 200 yên; tiểu học/trung học cơ sở 100 yên. Phòng kho báu và vé kết hợp khác nhau.",
+      "fr": "Sanctuaire : adultes 300 ¥ ; lycéen 200 ¥ ; écoliers/collégiens 100 ¥. La Salle du Trésor et les billets combinés diffèrent.",
       "es": "Santuario: adultos 300 ¥; estudiantes de bachillerato 200 ¥; escolares de primaria y secundaria básica 100 ¥. El Salón del Tesoro y las entradas combinadas tienen otras tarifas.",
     },
   },

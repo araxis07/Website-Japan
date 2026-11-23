@@ -452,6 +452,13 @@ html[data-motion='still'] .culture-photo img {
 .map-sheet > .save-place {
   margin-block: 1rem;
 }
+.map-sheet .trip-notices {
+  position: static;
+  width: auto;
+  max-height: none;
+  margin-top: 1rem;
+  overflow: visible;
+}
 .place-search-results {
   margin-block: 1.25rem;
 }

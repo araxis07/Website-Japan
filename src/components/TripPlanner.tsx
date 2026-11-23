@@ -5,7 +5,7 @@ import TripTools from './TripTools'
 import TravelNotices from './TravelNotices'
 import TripField from './TripField'
 import TripDayOverview from './TripDayOverview'
-import TripStarter from './TripStarter'
+import TripStarter, { type StarterPlans } from './TripStarter'
 import PersonalStop from './PersonalStop'
 import TripOverview from './TripOverview'
 import TripDirections from './TripDirections'
@@ -24,11 +24,14 @@ import {
 } from '@/lib/trip'
 import { placePath, distanceKm } from '@/data/places'
 import { useTrip } from './TripProvider'
+import { usePageLocation } from './usePageLocation'
 
 export default function TripPlanner({
   mapCopy,
+  starterPlans,
 }: {
   mapCopy: Dictionary['streetMap']
+  starterPlans: StarterPlans
 }) {
   const { writing,
     trip,
@@ -46,6 +49,8 @@ export default function TripPlanner({
     draftTarget,
     clearDraftTarget,
   } = useTrip()
+  const location = usePageLocation()
+  const hasTrip = Boolean(trip)
   const [viewDay, setViewDay] = useState('all')
   const [showEmpty, setShowEmpty] = useState(false)
   const [pendingDays, setPendingDays] = useState<number | null>(null)
@@ -88,6 +93,22 @@ export default function TripPlanner({
     })
     return () => cancelAnimationFrame(frame)
   }, [draftTarget, viewDay, trip, clearDraftTarget])
+  useEffect(() => {
+    if (!ready || !hasTrip || !location.endsWith('#travel-day')) return
+    const frame = requestAnimationFrame(() => {
+      if (
+        document.activeElement?.matches(
+          'input, textarea, select, [contenteditable="true"]',
+        )
+      ) return
+      const panel = document.getElementById('travel-day') as HTMLDetailsElement | null
+      if (!panel) return
+      panel.open = true
+      panel.querySelector('summary')?.focus({ preventScroll: true })
+      panel.scrollIntoView({ block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [ready, hasTrip, location])
   if (!ready) return <p className="trip-loading">{copy.loading}</p>
   if (!trip)
     return (
@@ -233,7 +254,7 @@ export default function TripPlanner({
       {!trip.items.length && (
         <section className="trip-empty-intro" aria-labelledby="trip-start-title">
           <h2 id="trip-start-title">{copy.empty}</h2>
-          <TripStarter />
+          <TripStarter plans={starterPlans} />
           <div className="trip-empty-choices">
             <Link href={`/${lang}/explore?scope=places&view=list`}>
               {tools.manualStart} ↗
@@ -243,7 +264,7 @@ export default function TripPlanner({
         </section>
       )}
       <TravelNotices forTrip />
-      {trip.items.length > 0 && (
+      {(trip.items.length > 0 || location.endsWith('#travel-day')) && (
         <TripOverview selectDay={selectDay} />
       )}
       <div className="trip-advanced" id="trip-advanced" data-pristine={pristine}>

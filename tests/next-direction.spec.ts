@@ -150,6 +150,16 @@ test('mobile place sheets save the selected canonical place and Undo restores th
         (JSON.parse((await readStorage(page, tripKey))!).items),
       )
       .toEqual([{ id: 'gion', day: 0 }])
+    await expect(sheet).toHaveAttribute('open', '')
+    await expect(sheet.locator('.trip-feedback')).toContainText(copy.trip.added)
+    const undo = sheet.getByRole('button', { name: copy.tools.undo, exact: true })
+    await undo.focus()
+    await page.keyboard.press('Enter')
+    await expect.poll(async () => JSON.parse((await readStorage(page, tripKey))!).items).toEqual([])
+    await expect(sheet.locator('.trip-feedback')).toBeFocused()
+    await expect(sheet).toHaveAttribute('open', '')
+    await save.click()
+    await expect.poll(async () => JSON.parse((await readStorage(page, tripKey))!).items).toEqual([{ id: 'gion', day: 0 }])
     await sheet
       .getByRole('button', { name: copy.tools.closeMap, exact: true })
       .click()
@@ -164,6 +174,144 @@ test('mobile place sheets save the selected canonical place and Undo restores th
       )
       .toEqual([])
   }
+})
+
+test('navigation current states agree across desktop, mobile tasks and the menu for routes and hashes', async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const [path, main, task] of [
+      ['/en/first-visit', '/en/first-visit', null],
+      ['/en/first-visit#help', '/en/first-visit#help', '/en/first-visit#help'],
+      ['/en/explore', '/en/explore', '/en/explore?scope=places&view=list'],
+      ['/en/prefectures/kyoto', '/en/explore', '/en/explore?scope=places&view=list'],
+      ['/en#journeys', '/en#journeys', null],
+      ['/en/explore#journeys', '/en/explore', '/en/explore?scope=places&view=list'],
+      ['/en/my-trip#travel-day', null, '/en/my-trip'],
+    ] as const) {
+      await page.goto(path)
+      for (const [selector, expected] of [
+        ['.desktop-navigation', main],
+        ['.mobile-task-nav', task],
+        ['#mobile-navigation', main],
+      ] as const) {
+        const current = page.locator(`${selector} a[aria-current]`)
+        await expect(current).toHaveCount(expected ? 1 : 0)
+        if (expected) {
+          await expect(current).toHaveAttribute('href', expected)
+          await expect(current).toHaveAttribute('aria-current', expected.includes('#') ? 'location' : 'page')
+        }
+      }
+      const trip = page.locator('.header-trip')
+      if (path.startsWith('/en/my-trip')) await expect(trip).toHaveAttribute('aria-current', 'page')
+      else await expect(trip).not.toHaveAttribute('aria-current')
+    }
+  }
+  await page.goto('/en/first-visit')
+  const menu = page.locator('.menu-toggle')
+  await menu.click()
+  const help = page.locator('#mobile-navigation a[href="/en/first-visit#help"]')
+  await help.focus()
+  await page.keyboard.press('Enter')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('.mobile-task-nav a[href="/en/first-visit#help"]')).toHaveAttribute('aria-current', 'location')
+  await page.goBack()
+  await expect(page.locator('.mobile-task-nav a[aria-current]')).toHaveCount(0)
+  await page.goForward()
+  await expect(page.locator('.mobile-task-nav a[href="/en/first-visit#help"]')).toHaveAttribute('aria-current', 'location')
+  await page.goto('/en#journeys')
+  await expect(page.locator('.desktop-navigation a[href="/en#journeys"]')).toHaveAttribute('aria-current', 'location')
+  await page.locator('.site-header .brand').click()
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('')
+  await expect(page.locator('.desktop-navigation a[aria-current], #mobile-navigation a[aria-current]')).toHaveCount(0)
+  await page.goBack()
+  await expect(page).toHaveURL('/en#journeys')
+  await expect(page.locator('.desktop-navigation a[href="/en#journeys"]')).toHaveAttribute('aria-current', 'location')
+  await page.goForward()
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('')
+  await expect(page.locator('.desktop-navigation a[aria-current], #mobile-navigation a[aria-current]')).toHaveCount(0)
+})
+
+test('a short mobile map sheet keeps long names, keyboard feedback and failed saves inside the modal', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const place = places.reduce((longest, candidate) => candidate.names.th.length > longest.names.th.length ? candidate : longest)
+  const original: Trip = { ...emptyTrip, items: [{ id: 'gion', day: 1, note: 'Private note remains local' }] }
+  await page.addInitScript(({ key, trip }) => localStorage.setItem(key, JSON.stringify(trip)), { key: tripKey, trip: original })
+  await page.goto(`/th/explore?scope=places&view=map&q=${encodeURIComponent(place.names.th)}`)
+  await page.locator('.street-map').scrollIntoViewIfNeeded()
+  const marker = page.locator('.street-marker')
+  await expect(marker).toHaveCount(1)
+  await marker.scrollIntoViewIfNeeded()
+  await marker.click()
+  const sheet = page.locator('.map-sheet')
+  await expect(sheet.getByRole('heading', { name: place.names.th, exact: true })).toBeVisible()
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    Object.assign(window, { realCheckpointPut: put })
+    IDBObjectStore.prototype.put = function () { throw new DOMException('Full', 'QuotaExceededError') }
+  })
+  const save = sheet.getByRole('button', { name: `${th.trip.save}: ${place.names.th}`, exact: true })
+  await save.focus()
+  await page.keyboard.press('Enter')
+  const alert = sheet.getByRole('alert')
+  await expect(alert).toContainText(th.trip.error)
+  await expect(alert).toBeInViewport({ ratio: 1 })
+  await expect(sheet).toHaveAttribute('open', '')
+  await expect(page.locator('.trip-notices')).toHaveCount(1)
+  await expect(sheet.locator('.trip-notices')).toHaveCount(1)
+  expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual(original)
+  await save.focus()
+  await sheet.evaluate((dialog) => { dialog.scrollTop = 0 })
+  await expect(alert).not.toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Enter')
+  expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual(original)
+  await expect(alert).toBeInViewport({ ratio: 1 })
+  await expect(sheet).toHaveAttribute('open', '')
+  await page.keyboard.press('Escape')
+  await expect(sheet).not.toHaveAttribute('open')
+  await expect(marker).toBeFocused()
+  await expect(page.locator('.trip-error-toast')).toContainText(th.trip.error)
+  await marker.click()
+  await expect(alert).toContainText(th.trip.error)
+  await expect(page.locator('.trip-error-toast')).toHaveCount(1)
+  const dismiss = alert.getByRole('button', { name: th.trip.dismiss, exact: true })
+  await dismiss.focus()
+  await page.keyboard.press('Enter')
+  await expect(alert).toHaveCount(0)
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = (window as unknown as { realCheckpointPut: typeof IDBObjectStore.prototype.put }).realCheckpointPut
+  })
+  await save.focus()
+  await page.keyboard.press('Enter')
+  const feedback = sheet.locator('.trip-feedback')
+  await expect(feedback).toContainText(th.trip.added)
+  const undo = feedback.getByRole('button', { name: th.tools.undo, exact: true })
+  await undo.focus()
+  await expect(undo).toBeInViewport()
+  await page.evaluate((key) => new Promise<void>((acquired) => {
+    let release!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    Object.assign(window, { releaseTestUndo: release })
+    void navigator.locks.request(`japan-travel:storage:${key}`, async () => {
+      acquired()
+      await held
+    })
+  }), tripKey)
+  await page.keyboard.press('Enter')
+  await expect(undo).toBeDisabled()
+  const close = sheet.getByRole('button', { name: th.tools.closeMap, exact: true })
+  await close.focus()
+  await page.evaluate(() => (window as unknown as { releaseTestUndo: () => void }).releaseTestUndo())
+  await expect.poll(async () => JSON.parse((await readStorage(page, tripKey))!)).toEqual(original)
+  await expect(close).toBeFocused()
+  const bounds = await sheet.boundingBox()
+  const header = await page.locator('.site-header').boundingBox()
+  expect(bounds!.x).toBeGreaterThanOrEqual(0)
+  expect(bounds!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1)
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320)
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(569)
+  await page.keyboard.press('Escape')
+  await expect(sheet).not.toHaveAttribute('open')
+  await expect(marker).toBeFocused()
 })
 
 test('downloaded public JSON removes imported private visit identifiers and leaves the full backup unchanged', async ({

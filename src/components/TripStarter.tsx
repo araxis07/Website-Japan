@@ -1,10 +1,14 @@
 'use client'
 import { useState } from 'react'
 import { places } from '@/data/places'
-import plans from '@/data/prefecture-plans.json'
+import type prefecturePlans from '@/data/prefecture-plans.json'
 import { useTrip } from './TripProvider'
 import ApplyPlan from './ApplyPlan'
-export default function TripStarter() {
+export type StarterPlans = Pick<
+  typeof prefecturePlans,
+  'tokyo' | 'kyoto' | 'osaka' | 'hokkaido' | 'okinawa'
+>
+export default function TripStarter({ plans }: { plans: StarterPlans }) {
   const { tools, copy, lang } = useTrip()
   const [base, setBase] = useState<keyof typeof plans>('tokyo')
   const [requestedDays, setDays] = useState(2)

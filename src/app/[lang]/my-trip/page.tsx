@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import TripPlanner from '@/components/TripPlanner'
+import plans from '@/data/prefecture-plans.json'
 
 type Props = { params: Promise<{ lang: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -28,7 +29,16 @@ export default async function MyTrip({ params }: Props) {
       <noscript>
         <p>{dict.trip.nojs}</p>
       </noscript>
-      <TripPlanner mapCopy={dict.streetMap} />
+      <TripPlanner
+        mapCopy={dict.streetMap}
+        starterPlans={{
+          tokyo: plans.tokyo,
+          kyoto: plans.kyoto,
+          osaka: plans.osaka,
+          hokkaido: plans.hokkaido,
+          okinawa: plans.okinawa,
+        }}
+      />
     </main>
   )
 }

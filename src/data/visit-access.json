@@ -53,11 +53,11 @@
     "fieldSources": {
       "hours": {
         "source": "https://www.chusonji.or.jp/worship/index.html",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "admission": {
         "source": "https://www.chusonji.or.jp/worship/index.html",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "entrance": {
         "source": "https://chusonji.or.jp/around/index.html",
@@ -65,14 +65,14 @@
       }
     },
     "admission": {
-      "en": "Regular ticket: adults ¥1,000; high school ¥700; junior high ¥500; elementary ¥300. Hidden-Buddha viewing uses a separate or combined ticket.",
-      "ja": "通常券：大人1,000円、高校生700円、中学生500円、小学生300円。秘仏御開帳は別券または共通券。",
-      "th": "ตั๋วปกติ: ผู้ใหญ่ 1,000 เยน มัธยมปลาย 700 เยน มัธยมต้น 500 เยน ประถม 300 เยน การชมพระพุทธรูปที่เปิดให้ชมเป็นพิเศษใช้ตั๋วแยกหรือตั๋วรวม",
-      "ko": "일반 입장권은 성인 1,000엔, 고등학생 700엔, 중학생 500엔, 초등학생 300엔입니다. 비불 관람에는 별도 입장권 또는 통합권이 필요합니다.",
-      "zh-CN": "普通票：成人1,000日元、高中生700日元、初中生500日元、小学生300日元。秘佛参观须另购门票或联票。",
-      "vi": "Vé thường: người lớn 1.000 yên; học sinh trung học phổ thông 700 yên; trung học cơ sở 500 yên; tiểu học 300 yên. Để chiêm bái tượng Phật thường không công khai, cần vé riêng hoặc vé kết hợp.",
-      "fr": "Billet ordinaire : adultes 1 000 ¥ ; lycéens 700 ¥ ; collégiens 500 ¥ ; écoliers 300 ¥. La présentation du Bouddha habituellement caché nécessite un billet distinct ou combiné.",
-      "es": "Entrada ordinaria: adultos 1.000 ¥; estudiantes de bachillerato 700 ¥; de secundaria básica 500 ¥; de primaria 300 ¥. La visita al Buda Oculto requiere una entrada aparte o combinada."
+      "en": "Regular ticket: adults ¥1,000; high school ¥700; junior high ¥500; elementary ¥300.",
+      "ja": "通常券：大人1,000円、高校生700円、中学生500円、小学生300円。",
+      "th": "ตั๋วปกติ: ผู้ใหญ่ 1,000 เยน มัธยมปลาย 700 เยน มัธยมต้น 500 เยน ประถม 300 เยน",
+      "ko": "일반 입장권은 성인 1,000엔, 고등학생 700엔, 중학생 500엔, 초등학생 300엔입니다.",
+      "zh-CN": "普通票：成人1,000日元、高中生700日元、初中生500日元、小学生300日元。",
+      "vi": "Vé thường: người lớn 1.000 yên; học sinh trung học phổ thông 700 yên; trung học cơ sở 500 yên; tiểu học 300 yên.",
+      "fr": "Billet ordinaire : adultes 1 000 ¥ ; lycéens 700 ¥ ; collégiens 500 ¥ ; écoliers 300 ¥.",
+      "es": "Entrada ordinaria: adultos 1.000 ¥; estudiantes de bachillerato 700 ¥; de secundaria básica 500 ¥; de primaria 300 ¥."
     },
     "entrance": {
       "en": "The traditional approach climbs Tsukimizaka from the foot of the temple hill. Check the grounds map before choosing an approach suited to your mobility.",
@@ -289,11 +289,11 @@
     "fieldSources": {
       "hours": {
         "source": "https://www.hitachikaihin.jp/guide/schedule.html",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "admission": {
         "source": "https://www.hitachikaihin.jp/guide/ticket.html",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "accessibility": {
         "source": "https://www.hitachikaihin.jp/guide/barrier-free.html",
@@ -306,7 +306,7 @@
       "th": "ค่าเข้าปกติ: มัธยมปลายขึ้นไป 450 เยน อายุ 65 ปีขึ้นไป 210 เยน มัธยมต้นลงมาฟรี มีค่าธรรมเนียมเพิ่มบางฤดูกาล ให้ตรวจตารางตามวันที่เดินทาง",
       "ko": "일반 입장료: 고등학생 이상 450엔; 65세 이상 210엔; 중학생 이하 무료. 계절별 추가 요금이 적용됩니다. 방문하기 전에 날짜가 표시된 요금표를 확인하세요.",
       "zh-CN": "普通票：高中生及以上450日元；65岁及以上210日元；初中生及以下免费。部分季节另收附加费，到访前请查看注明适用日期的票价表。",
-      "vi": "Tiêu chuẩn vào cửa: học sinh trung học trở lên 450 yên; 65+ ¥210; học sinh trung học cơ sở trở xuống miễn phí. Áp dụng phụ phí theo mùa: kiểm tra bảng phí ngày trước khi đến thăm.",
+      "vi": "Tiêu chuẩn vào cửa: học sinh trung học phổ thông trở lên 450 yên; 65+ ¥210; học sinh trung học cơ sở trở xuống miễn phí. Áp dụng phụ phí theo mùa: kiểm tra bảng phí ngày trước khi đến thăm.",
       "fr": "Admission standard : lycéen et plus 450 ¥ ; 65+ 210 ¥ ; étudiants du premier cycle du secondaire et plus jeunes gratuits. Des suppléments saisonniers s'appliquent : vérifiez le barème des tarifs daté avant de visiter.",
       "es": "Entrada ordinaria: desde la edad de bachillerato 450 ¥; personas de 65 años o más 210 ¥; estudiantes de secundaria básica y menores, gratis. Hay suplementos de temporada: consulte la tabla de precios con fecha antes de visitar."
     },
@@ -389,15 +389,15 @@
     "fieldSources": {
       "hours": {
         "source": "https://www.railway-museum.jp/information/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "admission": {
         "source": "https://www.railway-museum.jp/information/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "booking": {
         "source": "https://www.railway-museum.jp/information/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "accessibility": {
         "source": "https://www.railway-museum.jp/contact/",
@@ -405,14 +405,14 @@
       }
     },
     "admission": {
-      "en": "Advance purchase by the previous day: adult ¥1,500, school student ¥500, preschool age 3+ ¥200. Same-day: ¥1,600 / ¥600 / ¥300 respectively.",
+      "en": "Advance purchase by the previous day: adult ¥1,500, elementary/junior-high/high-school student ¥500, preschool age 3+ ¥200. Same-day: ¥1,600 / ¥600 / ¥300 respectively.",
       "ja": "前日までの前売：一般1,500円、小中高生500円、3歳以上未就学児200円。当日は順に1,600円・600円・300円。",
       "th": "ซื้อล่วงหน้าภายในวันก่อนเข้า: ผู้ใหญ่ 1,500 เยน นักเรียนประถม–มัธยมปลาย 500 เยน เด็กก่อนวัยเรียนอายุ 3 ปีขึ้นไป 200 เยน ซื้อวันเข้าเป็น 1,600 / 600 / 300 เยนตามลำดับ",
-      "ko": "전날까지 예매하면 성인 1,500엔, 학생 500엔, 만 3세 이상 미취학 아동 200엔입니다. 당일권은 각각 1,600엔, 600엔, 300엔입니다.",
-      "zh-CN": "提前至前一天购票：成人1,500日元、学生500日元、3岁及以上学龄前儿童200日元。当日票分别为1,600/600/300日元。",
-      "vi": "Mua trước ngày hôm trước: người lớn 1.500 yên, học sinh 500 yên, trẻ mẫu giáo từ 3 tuổi trở lên 200 yên. Cùng ngày: tương ứng là ¥1.600 / ¥600 / ¥300.",
-      "fr": "Achat au plus tard la veille : adulte 1 500 ¥, élève 500 ¥, enfant d’âge préscolaire à partir de 3 ans 200 ¥. Le jour même : respectivement 1 600 ¥ / 600 ¥ / 300 ¥.",
-      "es": "Compra anticipada hasta el día anterior: adulto ¥1.500, estudiante escolar ¥500, edad preescolar 3+ ¥200. El mismo día: ¥1.600 / ¥600 / ¥300 respectivamente."
+      "ko": "전날까지 예매하면 성인 1,500엔, 초·중·고등학생 500엔, 만 3세 이상 미취학 아동 200엔입니다. 당일권은 각각 1,600엔, 600엔, 300엔입니다.",
+      "zh-CN": "提前至前一天购票：成人1,500日元、小学生及初高中生500日元、3岁及以上学龄前儿童200日元。当日票分别为1,600/600/300日元。",
+      "vi": "Mua trước ngày hôm trước: người lớn 1.500 yên, học sinh tiểu học, trung học cơ sở và trung học phổ thông 500 yên, trẻ mẫu giáo từ 3 tuổi trở lên 200 yên. Cùng ngày: tương ứng là ¥1.600 / ¥600 / ¥300.",
+      "fr": "Achat au plus tard la veille : adulte 1 500 ¥, élève du primaire au lycée 500 ¥, enfant d’âge préscolaire à partir de 3 ans 200 ¥. Le jour même : respectivement 1 600 ¥ / 600 ¥ / 300 ¥.",
+      "es": "Compra anticipada hasta el día anterior: adulto ¥1.500, estudiante de primaria a bachillerato ¥500, edad preescolar 3+ ¥200. El mismo día: ¥1.600 / ¥600 / ¥300 respectivamente."
     },
     "booking": {
       "en": "Admission is sold online, at convenience stores and at the museum on open days. Selected experience-reservation admission tickets are sold only through Seven Ticket; an ordinary ticket does not reserve a simulator.",
@@ -685,15 +685,15 @@
     "fieldSources": {
       "hours": {
         "source": "https://www.osakacastle.net/guide/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "admission": {
         "source": "https://www.osakacastle.net/guide/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "booking": {
         "source": "https://www.osakacastle.net/guide/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "accessibility": {
         "source": "https://www.osakacastle.net/guide/",
@@ -710,7 +710,7 @@
       "th": "หอปราสาท: ผู้ใหญ่ 1,200 เยน นักศึกษามหาวิทยาลัย/มัธยมปลาย 600 เยนพร้อมหลักฐาน นักเรียนต่างชาติใช้ ISIC มัธยมต้นหรือต่ำกว่าฟรีพร้อมหลักฐาน สถานที่อื่นในสวนใช้เงื่อนไขแยก",
       "ko": "타워: 어른 1,200엔 대학생/고등학생 증빙서류 지참 시 600엔(유학생은 ISIC), 중학생 이하는 증빙서류 지참 시 무료입니다. 공원 시설에는 별도의 규칙이 있습니다.",
       "zh-CN": "天守阁：成人1,200日元；大学生及高中生凭证明600日元（海外学生须出示ISIC国际学生证）；初中生及以下凭证明免费。公园其他设施另有规定。",
-      "vi": "Tháp: người lớn 1.200 yên; sinh viên đại học/trung học ¥600 có bằng chứng (ISIC dành cho sinh viên nước ngoài); tuổi trung học cơ sở trở xuống miễn phí có bằng chứng. Cơ sở công viên có quy định riêng.",
+      "vi": "Tháp: người lớn 1.200 yên; sinh viên đại học/học sinh trung học phổ thông ¥600 có bằng chứng (ISIC dành cho sinh viên nước ngoài); tuổi trung học cơ sở trở xuống miễn phí có bằng chứng. Cơ sở công viên có quy định riêng.",
       "fr": "Tour : adultes 1 200 ¥ ; étudiants et lycéens 600 ¥ sur justificatif (carte ISIC pour les étudiants étrangers) ; collégiens et enfants plus jeunes gratuits sur justificatif. Les équipements du parc ont des règles distinctes.",
       "es": "Torre: adultos 1.200 ¥; universitarios y estudiantes de bachillerato 600 ¥ con acreditación (ISIC para estudiantes extranjeros); escolares de secundaria básica y menores, gratis con acreditación. Las instalaciones del parque tienen reglas propias."
     },
@@ -1081,11 +1081,11 @@
     "fieldSources": {
       "hours": {
         "source": "https://www.yoshinogari.jp/information/use/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "admission": {
         "source": "https://www.yoshinogari.jp/information/use/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "entrance": {
         "source": "https://www.yoshinogari.jp/en/information/access/",
@@ -1441,15 +1441,15 @@
     "fieldSources": {
       "hours": {
         "source": "https://www.kotoku-in.jp/en/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "admission": {
         "source": "https://www.kotoku-in.jp/en/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "booking": {
         "source": "https://www.kotoku-in.jp/en/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "entrance": {
         "source": "https://www.kotoku-in.jp/en/grounds_info.html",
@@ -1735,11 +1735,11 @@
     "fieldSources": {
       "hours": {
         "source": "https://www.senganen.jp/about/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       },
       "admission": {
         "source": "https://www.senganen.jp/about/",
-        "reviewedAt": "2026-10-28"
+        "reviewedAt": "2026-11-24"
       }
     },
     "admission": {
@@ -1748,7 +1748,7 @@
       "th": "ผู้ใหญ่ทั่วไป 1,600 เยน นักเรียนประถมถึงมัธยมปลาย 800 เยน รวมเรือน Goten และพิพิธภัณฑ์ Shoko Shuseikan",
       "ko": "일반 입장료 1,600엔; 초등학생~고등학생 800엔. 고텐저택과 쇼코 슈세이칸 박물관이 포함되어 있습니다.",
       "zh-CN": "普通票1,600日元；小学生至高中生800日元。包含御殿和尚古集成馆博物馆。",
-      "vi": "Vé vào chung 1.600 yên; học sinh tiểu học đến trung học 800 yên. Bao gồm dinh thự Goten và bảo tàng Shoko Shuseikan.",
+      "vi": "Vé vào chung 1.600 yên; học sinh tiểu học đến trung học phổ thông 800 yên. Bao gồm dinh thự Goten và bảo tàng Shoko Shuseikan.",
       "fr": "Admission générale 1 600 ¥ ; élèves du primaire au lycée 800 ¥. Comprend la résidence Goten et le musée Shoko Shuseikan.",
       "es": "Entrada general: 1.600 ¥; estudiantes de primaria a bachillerato: 800 ¥. Incluye la residencia Goten y el museo Shoko Shuseikan."
     }

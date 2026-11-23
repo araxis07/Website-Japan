@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test'
 import { readStorage, test, expect, openDetails } from './fixtures'
-import { emptyTrip, tripKey, type Trip } from '../src/lib/trip'
-import { places } from '../src/data/places'
+import { dayLabel, emptyTrip, tripKey, type Trip } from '../src/lib/trip'
+import { canonicalPlaceId, places } from '../src/data/places'
+import plans from '../src/data/prefecture-plans.json'
 import en from '../src/i18n/dictionaries/en.json'
 import ja from '../src/i18n/dictionaries/ja.json'
 import th from '../src/i18n/dictionaries/th.json'
@@ -13,11 +14,71 @@ const kyoto = places.find((place) => place.id === 'destination:kyoto')!
 const storedTrip = async (page: Page) =>
   (JSON.parse((await readStorage(page, tripKey))!) as Trip)
 
+for (const base of ['tokyo', 'kyoto', 'osaka', 'hokkaido', 'okinawa'] as const) {
+  test(`${base}: starter previews retain published days, categories and canonical places without saving`, async ({ page }) => {
+    await page.goto('/en/my-trip')
+    const starter = page.locator('.trip-starter')
+    await openDetails(starter)
+    await starter.getByRole('combobox', { name: en.tools.arrivalBase, exact: true }).selectOption(base)
+    const duration = starter.getByRole('combobox', { name: en.tools.planLength, exact: true })
+    await expect(duration.locator('option')).toHaveText(plans[base].groups.map((_, index) => String(index + 1)))
+    await expect(starter).toContainText(plans[base].note.en)
+    for (let days = 1; days <= plans[base].groups.length; days++) {
+      await duration.selectOption(String(days))
+      for (const category of ['all', 'culture', 'museum', 'city', 'nature']) {
+        await starter.getByRole('combobox', { name: en.tools.category, exact: true }).selectOption(category)
+        const entries = plans[base].groups.slice(0, days).flatMap((group, index) =>
+          group.filter((id) => category === 'all' || places.find((place) => place.id === id)?.category === category)
+            .map((id) => ({ id: canonicalPlaceId(id), day: index + 1 })),
+        )
+        const apply = starter.getByRole('button', { name: en.tools.apply, exact: true })
+        if (!entries.length) {
+          await expect(apply).toHaveCount(0)
+          continue
+        }
+        await apply.click()
+        const preview = starter.locator('.import-preview')
+        await expect(preview.locator('ol > li')).toHaveText(entries.map((entry) =>
+          `${places.find((place) => place.id === entry.id)!.names.en} · ${dayLabel(entry.day, 'en', en.trip.day)}`,
+        ))
+        await preview.getByRole('button', { name: en.tools.cancel, exact: true }).click()
+      }
+    }
+    expect(await readStorage(page, tripKey)).toBeNull()
+  })
+}
+
 for (const [lang, copy] of [
   ['en', en],
   ['ja', ja],
   ['th', th],
 ] as const) {
+  test(`${lang}: a fresh trip opens the travel-day target from StartHere and a direct link without creating a saved plan`, async ({ page }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      for (const direct of [false, true]) {
+        await page.goto(`/${lang}`)
+        if (direct) await page.goto(`/${lang}/my-trip#travel-day`)
+        else {
+          await page.locator(`.start-here a[href="/${lang}/my-trip#travel-day"]`).click()
+        }
+        await expect(page).toHaveURL(`/${lang}/my-trip#travel-day`)
+        const travel = page.locator('#travel-day')
+        await expect(travel).toHaveCount(1)
+        await expect(travel).toHaveAttribute('open', '')
+        const summary = travel.locator(':scope > summary')
+        await expect(summary).toBeFocused()
+        await expect(summary).toBeInViewport()
+        await expect.poll(() => summary.evaluate((element) =>
+          element.getBoundingClientRect().y - document.querySelector('.site-header')!.getBoundingClientRect().bottom,
+        )).toBeGreaterThanOrEqual(-1)
+        await expect(travel).toContainText(copy.trip.emptyDay)
+        await expect(page.locator('.trip-empty-intro')).toHaveCount(1)
+        expect(await readStorage(page, tripKey)).toBeNull()
+      }
+    }
+  })
+
   test(`${lang}: a first saved place leads to scheduling, and Undo retains the unscheduled visit`, async ({
     page,
   }) => {

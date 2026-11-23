@@ -3,6 +3,7 @@ import type { Download, Page } from '@playwright/test'
 import { readStorage, test, expect, openDetails } from './fixtures'
 import { emptyTrip, tripKey, type Trip } from '../src/lib/trip'
 import { fieldReview, visitDetails, visitSource, type Visit } from '../src/data/visit-details'
+import { i18n } from '../src/i18n/config'
 import en from '../src/i18n/dictionaries/en.json'
 import ja from '../src/i18n/dictionaries/ja.json'
 import th from '../src/i18n/dictionaries/th.json'
@@ -144,10 +145,30 @@ test('published Kyoto and Kiyomizu provenance retains explicit review sources an
     source: 'https://www.kiyomizudera.or.jp/en/faq/',
     reviewedAt: '2026-10-26',
   })
+  expect(visitSource(temple, 'admission')).toEqual({
+    source: 'https://ja.kyoto.travel/times/morning/article/single.php?id=84',
+    reviewedAt: '2026-11-24',
+  })
   const inari = visitDetails['pref:kyoto:fushimi-inari-taisha']
-  for (const field of ['hours', 'admission', 'booking', 'accessibility'] as const) {
+  for (const field of ['hours', 'admission'] as const) {
+    expect(visitSource(inari, field)).toEqual({
+      source: 'https://marutto.kyoto.travel/modelcourse/fushimi-kizuriv-cycling/',
+      reviewedAt: '2026-11-24',
+    })
+    expect(fieldReview(inari, field, '2026-11-24')).toMatchObject({
+      status: 'reviewed',
+      nextReviewBy: '2026-12-24',
+    })
+    expect(Object.keys(inari[field]!).sort()).toEqual([...i18n.locales].sort())
+    for (const locale of i18n.locales) expect(inari[field]![locale].trim()).toBeTruthy()
+    expect(inari.notApplicable?.[field]).toBeUndefined()
+  }
+  expect(inari.hours!.en).toContain('grounds as open 24 hours')
+  expect(inari.admission!.en).toContain('ordinary shrine visits as free')
+  for (const field of ['booking', 'accessibility'] as const) {
     expect(inari[field]).toBeUndefined()
     expect(inari.notApplicable?.[field]).toBeUndefined()
+    expect(fieldReview(inari, field, '2026-11-24')).toEqual({ status: 'unverified' })
   }
 })
 

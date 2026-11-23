@@ -13,6 +13,7 @@ import {
 } from '@/data/place-search'
 import SavePlace from './SavePlace'
 import { usePageLocation, updateFilters } from './usePageLocation'
+import { useTrip } from './TripProvider'
 
 type Entry = {
   slug: string
@@ -51,6 +52,9 @@ export default function PrefectureExplorer({
   const revealResults = useRef(false)
   const returnTarget = useRef<HTMLButtonElement | null>(null)
   const sheet = useRef<HTMLDialogElement>(null)
+  const feedbackHost = useRef<HTMLDivElement>(null)
+  const { setFeedbackHost } = useTrip()
+  useEffect(() => () => setFeedbackHost(null), [setFeedbackHost])
   const suffix = usePageLocation()
   const ready = useSyncExternalStore(subscribeToHydration, () => true, () => false)
   const params = new URLSearchParams(suffix.split('#')[0])
@@ -192,7 +196,10 @@ export default function PrefectureExplorer({
   }
   const choose = (id: string) => {
     updateFilters({ place: id }, true)
-    if (matchMedia('(max-width: 700px)').matches) sheet.current?.showModal()
+    if (matchMedia('(max-width: 700px)').matches && sheet.current) {
+      setFeedbackHost(feedbackHost.current)
+      sheet.current.showModal()
+    }
   }
   // Static HTML cannot know URL filters; wait for the browser snapshot before showing results.
   if (!ready) return (
@@ -547,6 +554,7 @@ export default function PrefectureExplorer({
             ref={sheet}
             className="map-sheet"
             aria-label={tools.mapDetails}
+            onClose={() => setFeedbackHost(null)}
           >
             <button type="button" onClick={() => sheet.current?.close()}>
               {tools.closeMap}
@@ -576,6 +584,7 @@ export default function PrefectureExplorer({
             >
               {scope === 'places' ? tools.readTopic : copy.read} ↗
             </Link>
+            <div ref={feedbackHost} />
           </dialog>
           {scope === 'places' && (
             <section
