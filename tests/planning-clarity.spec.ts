@@ -444,7 +444,9 @@ test('first offline use can export full JSON, readable HTML and a saved-copy lib
 }) => {
   test.setTimeout(60_000)
   await page.goto('/en/my-trip')
-  await expect(page.locator('.save-status')).toHaveText(en.tools.savedLocal)
+  await expect(page.locator('.trip-empty-intro')).toBeVisible()
+  expect(await readStorage(page, tripKey)).toBeNull()
+  await expect(page.getByText(en.tools.savedLocal, { exact: true })).toHaveCount(0)
   await expect(page.locator('.trip-extras')).not.toHaveAttribute('open')
   await context.setOffline(true)
   await seed(page, fixture)

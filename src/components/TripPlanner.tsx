@@ -219,37 +219,40 @@ export default function TripPlanner({
           </p>
         )}
       </div>
-      <nav className="trip-task-links" aria-label={copy.title}>
-        {trip.items.length > 0 && (
-          <a
-            href={`#trip-day-${trip.items[0].day}`}
-            onClick={() => selectDay(trip.items[0].day)}
-          >
-            {tools.editItinerary}
-          </a>
-        )}
-        <a href="#trip-tools">{tools.editPlan}</a>
-        {trip.items.length > 0 && (
-          <a
-            href="#travel-day"
-            onClick={() => {
-              const panel = document.getElementById(
-                'travel-day',
-              ) as HTMLDetailsElement | null
-              if (panel) panel.open = true
-            }}
-          >
-            {tools.onTheGo}
-          </a>
-        )}
-        <Link href={`/${lang}/explore?scope=places&view=list`}>
-          {copy.explore}
-        </Link>
-        <Link href={`/${lang}/first-visit#help`}>{tools.emergency}</Link>
-      </nav>
+      {!pristine && (
+        <nav className="trip-task-links" aria-label={copy.title}>
+          {trip.items.length > 0 && (
+            <a
+              href={`#trip-day-${trip.items[0].day}`}
+              onClick={() => selectDay(trip.items[0].day)}
+            >
+              {tools.editItinerary}
+            </a>
+          )}
+          <a href="#trip-tools">{tools.editPlan}</a>
+          {trip.items.length > 0 && (
+            <a
+              href="#travel-day"
+              onClick={() => {
+                const panel = document.getElementById(
+                  'travel-day',
+                ) as HTMLDetailsElement | null
+                if (panel) panel.open = true
+              }}
+            >
+              {tools.onTheGo}
+            </a>
+          )}
+          <Link href={`/${lang}/explore?scope=places&view=list`}>
+            {copy.explore}
+          </Link>
+          <Link href={`/${lang}/first-visit#help`}>{tools.emergency}</Link>
+        </nav>
+      )}
       <p className="save-status" role="status">
-        {error ||
-          (Object.keys(drafts).length ? tools.pendingDrafts : tools.savedLocal)}
+        {!pristine &&
+          (error ||
+            (Object.keys(drafts).length ? tools.pendingDrafts : tools.savedLocal))}
       </p>
       {!trip.items.length && (
         <section className="trip-empty-intro" aria-labelledby="trip-start-title">

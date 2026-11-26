@@ -6,6 +6,7 @@ import plans from '../src/data/prefecture-plans.json'
 import en from '../src/i18n/dictionaries/en.json'
 import ja from '../src/i18n/dictionaries/ja.json'
 import th from '../src/i18n/dictionaries/th.json'
+import vi from '../src/i18n/dictionaries/vi.json'
 
 const gion = places.find((place) => place.id === 'gion')!
 const castle = places.find((place) => place.id === 'pref:aomori:hirosaki-castle')!
@@ -235,15 +236,17 @@ for (const [lang, copy] of [
       page.getByRole('heading', { name: copy.trip.empty, exact: true }),
     ).toHaveCount(1)
     await expect(page.locator('.planner-page .empty-state')).toHaveCount(0)
-    const discovery = page
-      .locator('.trip-task-links a, .planner-explore')
-      .filter({ hasText: copy.trip.explore })
-    await expect(discovery).toHaveCount(2)
-    for (const link of await discovery.all())
+    const emptyDiscovery = [
+      intro.locator('.trip-empty-choices a').filter({ hasText: copy.tools.manualStart }),
+      page.locator('.planner-explore'),
+    ]
+    for (const link of emptyDiscovery) {
+      await expect(link).toHaveCount(1)
       await expect(link).toHaveAttribute(
         'href',
         `/${lang}/explore?scope=places&view=list`,
       )
+    }
 
     const starter = intro.locator('.trip-starter')
     await openDetails(starter)
@@ -293,6 +296,9 @@ for (const [lang, copy] of [
         custom: { name: 'Example hotel', address: 'Example address' },
       },
     ])
+    const discovery = page
+      .locator('.trip-task-links a, .planner-explore')
+      .filter({ hasText: copy.trip.explore })
     await expect(discovery).toHaveCount(2)
     for (const link of await discovery.all())
       await expect(link).toHaveAttribute(
@@ -301,3 +307,74 @@ for (const [lang, copy] of [
       )
   })
 }
+
+async function expectFreshNarrowStart(page: Page, lang: 'th' | 'vi', copy: typeof th) {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(`/${lang}/my-trip`)
+  await expect(page.locator('.trip-empty-intro')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  expect(await readStorage(page, tripKey)).toBeNull()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+  const starts = page.locator(
+    `.trip-starter > summary, .trip-empty-intro a[href="/${lang}/explore?scope=places&view=list"]`,
+  )
+  // Check the untouched first screen before Playwright can scroll a control into view.
+  await expect.soft.poll(() => starts.evaluateAll((elements) => {
+    const header = document.querySelector('.site-header')!.getBoundingClientRect()
+    return elements.some((element) => {
+      const rect = element.getBoundingClientRect()
+      return rect.width > 0 && rect.height > 0 && rect.left >= 0 &&
+        rect.right <= window.innerWidth && rect.top >= header.bottom &&
+        rect.bottom <= window.innerHeight
+    })
+  }), { message: 'An existing start choice fits fully below the header on the initial screen' }).toBe(true)
+  await expect.soft(page.getByText(copy.tools.savedLocal, { exact: true })).toHaveCount(0)
+  await expect(page.getByText(copy.trip.local, { exact: true })).toHaveCount(1)
+}
+
+test('a fresh narrow Vietnamese trip exposes a start choice before scrolling without claiming a save', async ({ page }) => {
+  await expectFreshNarrowStart(page, 'vi', vi)
+})
+
+test('a fresh narrow Thai trip exposes a start choice before scrolling and preserves unsaved entry paths', async ({ page }) => {
+  await expectFreshNarrowStart(page, 'th', th)
+
+  const starter = page.locator('.trip-starter')
+  await starter.locator(':scope > summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(starter).toHaveAttribute('open', '')
+  await starter.getByRole('button', { name: th.tools.apply, exact: true }).click()
+  const starterPreview = starter.locator('.import-preview')
+  await expect(starterPreview).toBeVisible()
+  await starterPreview.getByRole('button', { name: th.tools.cancel, exact: true }).click()
+  expect(await readStorage(page, tripKey)).toBeNull()
+
+  const choices = page.locator('.trip-empty-choices')
+  await choices.locator('a[href="/th/explore?scope=places&view=list"]').click()
+  await expect(page).toHaveURL('/th/explore?scope=places&view=list')
+  await expect(page.locator('.place-search-results li').first()).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('.trip-empty-intro')).toBeVisible()
+  await expect(page.locator('.mobile-task-nav a[href="/th/first-visit#help"]')).toHaveAccessibleName(th.tools.emergency)
+
+  await choices.locator('a[href="#trip-import"]').click()
+  const input = page.locator('#trip-import input[type=file]')
+  await expect(input).toBeInViewport()
+  await input.focus()
+  await input.setInputFiles({
+    name: 'example-plan.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...emptyTrip, title: 'Example incoming plan' })),
+  })
+  const imported = page.locator('.trip-tools > .import-preview')
+  await expect(imported).toContainText('Example incoming plan')
+  await expect(imported.getByRole('heading', { name: th.tools.preview, exact: true })).toBeFocused()
+  expect(await readStorage(page, tripKey)).toBeNull()
+  const cancel = imported.getByRole('button', { name: th.tools.cancel, exact: true })
+  await cancel.focus()
+  await page.keyboard.press('Enter')
+  await expect(input).toBeFocused()
+  await expect(imported).toHaveCount(0)
+  expect(await readStorage(page, tripKey)).toBeNull()
+})

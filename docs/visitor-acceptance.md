@@ -58,6 +58,7 @@ Use one copy per novice or device session. Record an anonymous participant code,
 | Find Gion, save it and assign a day | Not Run | — | — |
 | Match list/map/timeline references with an unmapped stop, select every coincident visit by touch/keyboard, and explain pin/route-origin/entrance limitations | Not Run | — | — |
 | Reach Travel today from the homepage with an empty trip, then choose a starting path | Not Run | — | — |
+| Open My Trip in a fresh browser profile on a short phone screen, find a starting action, and explain where a plan will be saved | Not Run | — | — |
 | Save a place in mobile map details and find the result and Undo without first scrolling; retry a failed save and confirm focus returns when closing | Not Run | — | — |
 | Reload, switch language and recover an invalid draft without losing another field | Not Run | — | — |
 | Explain and export the full backup versus a share copy, then restore in a clean profile | Not Run | — | — |
