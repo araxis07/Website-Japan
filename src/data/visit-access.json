@@ -1781,19 +1781,19 @@
       "es": "Desde el andén 9 de la terminal de autobuses de la estación JR Niigata, la C22 llega a Suizokukan-mae en unos 25 minutos. Consultar salidas actuales. El acuario cuenta con exhibiciones interiores y áreas al aire libre; el pin de referencia de la instalación no verifica una entrada o una ruta sin escalones."
     },
     "hours": {
-      "en": "Normally 09:00–17:00; ticket sales end at 16:30. Closed December 29–January 1 and the first Thursday of March plus the following day. Busy-period schedules may differ; check the operator calendar.",
-      "ja": "通常9:00〜17:00、発券は16:30まで。12月29日〜1月1日、3月の第1木曜日と翌日が休館。繁忙期などは変更があるため公式カレンダーを確認してください。",
-      "th": "ปกติ 09:00–17:00 จำหน่ายบัตรถึง 16:30 ปิด 29 ธันวาคม–1 มกราคม และวันพฤหัสบดีแรกของมีนาคมกับวันถัดไป ช่วงคนหนาแน่นอาจเปลี่ยนเวลา โปรดตรวจปฏิทินของผู้ให้บริการ",
-      "ko": "일반적으로 09:00~17:00; 티켓 판매는 16시 30분에 종료됩니다. 12월 29일부터 1월 1일까지, 3월 첫 번째 목요일과 그 다음날은 휴무입니다. 바쁜 기간의 일정은 다를 수 있습니다. 운영자 달력을 확인하세요.",
-      "zh-CN": "一般为 09:00–17:00；售票截止时间为16:30。 12 月 29 日至 1 月 1 日以及 3 月的第一个星期四及其后一天关闭。繁忙时段的时间表可能会有所不同；检查运营方日历。",
-      "vi": "Thông thường 09:00–17:00; việc bán vé kết thúc lúc 16h30. Đóng cửa từ ngày 29 tháng 12 đến ngày 1 tháng 1 và thứ Năm đầu tiên của tháng 3 cộng thêm ngày hôm sau. Lịch trình trong thời gian bận rộn có thể khác nhau; kiểm tra lịch điều hành.",
-      "fr": "Normalement de 9h00 à 17h00 ; la vente des billets se termine à 16h30. Fermé du 29 décembre au 1er janvier et le premier jeudi de mars ainsi que le lendemain. Les horaires des périodes chargées peuvent différer ; consultez le calendrier de l'opérateur.",
-      "es": "Normalmente de 09:00 a 17:00; La venta de entradas finaliza a las 16:30 horas. Cerrado del 29 de diciembre al 1 de enero y el primer jueves de marzo más el día siguiente. Los horarios de los períodos de mayor actividad pueden diferir; Consulta el calendario del operador."
+      "en": "Normally 09:00–17:00; ticket sales end at 16:30. Closed December 29–January 1 and the first Thursday of March plus the following day. Busy-period schedules may differ. Check the aquarium’s notices.",
+      "ja": "通常9:00〜17:00、発券は16:30まで。12月29日〜1月1日、3月の第1木曜日と翌日が休館。繁忙期などは時間が変わるため、水族館のお知らせを確認してください。",
+      "th": "ปกติ 09:00–17:00 จำหน่ายบัตรถึง 16:30 ปิด 29 ธันวาคม–1 มกราคม และวันพฤหัสบดีแรกของมีนาคมกับวันถัดไป ช่วงคนหนาแน่นอาจเปลี่ยนเวลา โปรดตรวจประกาศของพิพิธภัณฑ์สัตว์น้ำ",
+      "ko": "일반적으로 09:00~17:00; 티켓 판매는 16시 30분에 종료됩니다. 12월 29일부터 1월 1일까지, 3월 첫 번째 목요일과 그 다음날은 휴무입니다. 바쁜 기간의 일정은 다를 수 있습니다. 수족관 공지를 확인하세요.",
+      "zh-CN": "一般为 09:00–17:00；售票截止时间为16:30。 12 月 29 日至 1 月 1 日以及 3 月的第一个星期四及其后一天关闭。繁忙时段的时间表可能会有所不同。请查看水族馆公告。",
+      "vi": "Thông thường 09:00–17:00; việc bán vé kết thúc lúc 16h30. Đóng cửa từ ngày 29 tháng 12 đến ngày 1 tháng 1 và thứ Năm đầu tiên của tháng 3 cộng thêm ngày hôm sau. Lịch trình trong thời gian bận rộn có thể khác nhau. Hãy xem thông báo của thủy cung.",
+      "fr": "Normalement de 9h00 à 17h00 ; la vente des billets se termine à 16h30. Fermé du 29 décembre au 1er janvier et le premier jeudi de mars ainsi que le lendemain. Les horaires des périodes chargées peuvent différer. Consultez les annonces de l’aquarium.",
+      "es": "Normalmente de 09:00 a 17:00; La venta de entradas finaliza a las 16:30 horas. Cerrado del 29 de diciembre al 1 de enero y el primer jueves de marzo más el día siguiente. Los horarios de los períodos de mayor actividad pueden diferir. Consulte los avisos del acuario."
     },
     "fieldSources": {
       "hours": {
         "source": "https://www.marinepia.or.jp/info/",
-        "reviewedAt": "2026-11-03"
+        "reviewedAt": "2026-11-26"
       }
     }
   },
@@ -1811,14 +1811,20 @@
       "es": "Desde la estación Toyama, tome el tranvía circular hasta Grand Plaza-mae (unos 12 minutos) y luego camine unos dos minutos; o utilice el tranvía Minami-Toyama-ekimae hasta Nishimachi y camine aproximadamente un minuto. El museo está dentro de TOYAMA Kirari. Consultar los servicios actuales y el tramo final del acceso; el pin de referencia no verifica una entrada o una ruta sin escalones."
     },
     "hours": {
-      "en": "Permanent and special exhibitions are normally 09:30–18:00, with last entry 30 minutes before closing. Usually closed the first and third Wednesdays and over New Year. Exhibition changes and individual exhibitions can alter closures; check the current operator calendar.",
+      "en": "Permanent and special exhibitions are normally 09:30–18:00, with last entry 30 minutes before closing. Usually closed the first and third Wednesdays and during the year-end and New Year holidays. Exhibition changes and individual exhibitions can alter closures; check the current operator calendar.",
       "ja": "常設展・企画展は通常9:30〜18:00、最終入場は閉場30分前。原則第1・第3水曜日と年末年始休館。展示替えや展覧会により休館日が変わるため、公式の最新カレンダーを確認してください。",
-      "th": "นิทรรศการถาวรและพิเศษปกติ 09:30–18:00 รับเข้ารอบสุดท้ายก่อนปิด 30 นาที โดยทั่วไปปิดวันพุธที่ 1 และ 3 ของเดือนและช่วงปีใหม่ การเปลี่ยนนิทรรศการหรือแต่ละงานอาจทำให้วันปิดต่างกัน โปรดตรวจปฏิทินล่าสุดของพิพิธภัณฑ์",
-      "ko": "상설전시와 특별전시는 일반적으로 09:30~18:00이며, 마지막 입장은 폐관 30분 전입니다. 보통 첫째, 셋째 수요일과 새해에는 휴무입니다. 전시 변경 및 개별 전시로 인해 폐관이 변경될 수 있습니다. 현재 운영자 달력을 확인하세요.",
-      "zh-CN": "常设展览和特别展览的开放时间通常为 09:30–18:00，最后入场时间为闭馆前 30 分钟。通常在第一个和第三个星期三以及新年期间关闭。展览变更和个别展览可能会改变关闭时间；检查当前的运营方日历。",
-      "vi": "Các triển lãm thường trực và đặc biệt thường diễn ra từ 09:30–18:00, lượt vào cuối cùng là 30 phút trước khi đóng cửa. Thường đóng cửa vào thứ Tư đầu tiên và thứ ba và trong dịp Năm Mới. Những thay đổi về triển lãm và triển lãm cá nhân có thể thay đổi việc đóng cửa; kiểm tra lịch điều hành hiện tại.",
-      "fr": "Les expositions permanentes et spéciales ont normalement lieu de 9h30 à 18h00, avec une dernière entrée 30 minutes avant la fermeture. Habituellement fermé les premier et troisième mercredis et pendant le Nouvel An. Les changements d'exposition et les expositions individuelles peuvent modifier les fermetures ; consultez le calendrier actuel de l'opérateur.",
-      "es": "Las exposiciones permanentes y especiales suelen ser de 09:30 a 18:00, y la última entrada es 30 minutos antes del cierre. Normalmente cerrado el primer y tercer miércoles y durante el Año Nuevo. Los cambios de exposición y las exposiciones individuales pueden alterar los cierres; consulte el calendario actual del operador."
+      "th": "นิทรรศการถาวรและพิเศษปกติ 09:30–18:00 รับเข้ารอบสุดท้ายก่อนปิด 30 นาที โดยทั่วไปปิดวันพุธที่ 1 และ 3 ของเดือนและช่วงสิ้นปีและปีใหม่ การเปลี่ยนนิทรรศการหรือแต่ละงานอาจทำให้วันปิดต่างกัน โปรดตรวจปฏิทินล่าสุดของพิพิธภัณฑ์",
+      "ko": "상설전시와 특별전시는 일반적으로 09:30~18:00이며, 마지막 입장은 폐관 30분 전입니다. 보통 첫째, 셋째 수요일과 연말연시에는 휴무입니다. 전시 변경 및 개별 전시로 인해 폐관이 변경될 수 있습니다. 현재 운영자 달력을 확인하세요.",
+      "zh-CN": "常设展览和特别展览的开放时间通常为 09:30–18:00，最后入场时间为闭馆前 30 分钟。通常在第一个和第三个星期三以及年末年初关闭。展览变更和个别展览可能会改变关闭时间；检查当前的运营方日历。",
+      "vi": "Các triển lãm thường trực và đặc biệt thường diễn ra từ 09:30–18:00, lượt vào cuối cùng là 30 phút trước khi đóng cửa. Thường đóng cửa vào thứ Tư đầu tiên và thứ ba và vào dịp cuối năm và đầu năm mới. Những thay đổi về triển lãm và triển lãm cá nhân có thể thay đổi việc đóng cửa; kiểm tra lịch điều hành hiện tại.",
+      "fr": "Les expositions permanentes et spéciales ont normalement lieu de 9h30 à 18h00, avec une dernière entrée 30 minutes avant la fermeture. Habituellement fermé les premier et troisième mercredis et pendant les fêtes de fin d’année et du Nouvel An. Les changements d'exposition et les expositions individuelles peuvent modifier les fermetures ; consultez le calendrier actuel de l'opérateur.",
+      "es": "Las exposiciones permanentes y especiales suelen ser de 09:30 a 18:00, y la última entrada es 30 minutos antes del cierre. Normalmente cerrado el primer y tercer miércoles y durante las fiestas de fin de año y Año Nuevo. Los cambios de exposición y las exposiciones individuales pueden alterar los cierres; consulte el calendario actual del operador."
+    },
+    "fieldSources": {
+      "hours": {
+        "source": "https://toyama-glass-art-museum.jp/visitor/",
+        "reviewedAt": "2026-11-26"
+      }
     }
   }
 }

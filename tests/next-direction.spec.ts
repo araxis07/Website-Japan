@@ -231,9 +231,9 @@ test('navigation current states agree across desktop, mobile tasks and the menu 
   await expect(page.locator('.desktop-navigation a[aria-current], #mobile-navigation a[aria-current]')).toHaveCount(0)
 })
 
-test('a short mobile map sheet keeps long names, keyboard feedback and failed saves inside the modal', async ({ page }) => {
+test('a short mobile map sheet reveals save, retry and Undo feedback without moving focus', async ({ page, isMobile }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  const place = places.reduce((longest, candidate) => candidate.names.th.length > longest.names.th.length ? candidate : longest)
+  const place = places.find(({ id }) => id === 'pref:niigata:marinepia-nihonkai')!
   const original: Trip = { ...emptyTrip, items: [{ id: 'gion', day: 1, note: 'Private note remains local' }] }
   await page.addInitScript(({ key, trip }) => localStorage.setItem(key, JSON.stringify(trip)), { key: tripKey, trip: original })
   await page.goto(`/th/explore?scope=places&view=map&q=${encodeURIComponent(place.names.th)}`)
@@ -280,13 +280,15 @@ test('a short mobile map sheet keeps long names, keyboard feedback and failed sa
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = (window as unknown as { realCheckpointPut: typeof IDBObjectStore.prototype.put }).realCheckpointPut
   })
-  await save.focus()
-  await page.keyboard.press('Enter')
+  if (isMobile) await save.tap()
+  else await save.click()
   const feedback = sheet.locator('.trip-feedback')
   await expect(feedback).toContainText(th.trip.added)
+  await expect(feedback).toBeInViewport({ ratio: 1 })
   const undo = feedback.getByRole('button', { name: th.tools.undo, exact: true })
+  await expect(undo).toBeInViewport({ ratio: 1 })
+  expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual({ ...original, items: [...original.items, { id: place.id, day: 0 }] })
   await undo.focus()
-  await expect(undo).toBeInViewport()
   await page.evaluate((key) => new Promise<void>((acquired) => {
     let release!: () => void
     const held = new Promise<void>((resolve) => { release = resolve })

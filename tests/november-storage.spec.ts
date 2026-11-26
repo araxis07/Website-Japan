@@ -20,6 +20,91 @@ async function release(page: Page) {
   await page.evaluate(() => (window as unknown as { releaseStorageLock: () => void }).releaseStorageLock())
   await page.evaluate((key) => navigator.locks.request(key, () => true), lockKey)
 }
+async function queued(page: Page, count: number) {
+  await expect.poll(() => page.evaluate(async (key) =>
+    (await navigator.locks.query()).pending?.filter((lock) => lock.name === key).length,
+  lockKey)).toBe(count)
+}
+
+test('two queued saves of the same place commit once and only the first tab can Undo', async ({ page, context, browserName }) => {
+  const original = { ...emptyTrip, title: 'Original' }
+  await page.goto('/en/destinations/kyoto')
+  await page.evaluate(async ({ key, trip }) => {
+    await window.seedTestStorage(key, JSON.stringify(trip))
+    dispatchEvent(new Event('trip-change'))
+  }, { key: tripKey, trip: original })
+  const other = await context.newPage()
+  await other.goto('/en/destinations/kyoto')
+  // The duplicate is a read-only operation even when either persistence layer refuses writes.
+  await other.evaluate((key) => {
+    const setItem = Storage.prototype.setItem
+    Storage.prototype.setItem = function (name, value) {
+      if (this === localStorage && name === key) throw new DOMException('Full', 'QuotaExceededError')
+      setItem.call(this, name, value)
+    }
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (value, name) {
+      if (name === key) throw new DOMException('Full', 'QuotaExceededError')
+      return put.call(this, value, name)
+    }
+  }, tripKey)
+  await hold(page)
+  const saveName = `${en.trip.save}: Gion`
+  await page.getByRole('button', { name: saveName, exact: true }).click()
+  await queued(page, 1)
+  await other.getByRole('button', { name: saveName, exact: true }).click()
+  await queued(page, 2)
+  expect(await stored(page)).toEqual(original)
+  await release(page)
+
+  const feedback = page.locator('.trip-feedback')
+  const undo = feedback.getByRole('button', { name: en.tools.undo, exact: true })
+  await expect(feedback).toContainText(en.trip.added)
+  await expect(undo).toBeEnabled()
+  await expect(page.locator('.trip-error-toast')).toHaveCount(0)
+  const otherFeedback = other.locator('.trip-feedback')
+  const alreadySaved = otherFeedback.getByText(en.trip.saved, { exact: true })
+  const otherAlert = other.locator('.trip-error-toast')
+  if (browserName === 'webkit') {
+    // A stale Web Storage cache must still fail closed against the newer checkpoint.
+    await expect(alreadySaved.or(otherAlert)).toBeVisible()
+    if (await otherAlert.count()) await expect(otherAlert).toContainText(en.tools.conflict)
+    else await expect(alreadySaved).toBeVisible()
+  } else {
+    await expect(alreadySaved).toBeVisible()
+    await expect(otherAlert).toHaveCount(0)
+  }
+  await expect(otherFeedback.getByRole('button', { name: en.tools.undo, exact: true })).toHaveCount(0)
+  expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual({ ...original, items: [{ id: 'gion', day: 0 }] })
+
+  await undo.click()
+  expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual(original)
+  await other.locator('.header-trip:visible, .mobile-task-nav a[href="/en/my-trip"]:visible').click()
+  await expect(other.locator('.trip-file-actions').getByRole('button', { name: en.tools.undo, exact: true })).toBeDisabled()
+})
+
+test('a queued quick removal cannot erase a visit scheduled in another tab', async ({ page, context }) => {
+  await page.goto('/en/my-trip')
+  const original = { ...emptyTrip, items: [{ id: 'gion', day: 0 }] }
+  await page.evaluate(async ({ key, trip }) => {
+    await window.seedTestStorage(key, JSON.stringify(trip))
+    dispatchEvent(new Event('trip-change'))
+  }, { key: tripKey, trip: original })
+  const other = await context.newPage()
+  await other.goto('/en/destinations/kyoto')
+  await hold(page)
+  await page.getByRole('combobox', { name: `${en.trip.assign}: Gion`, exact: true }).selectOption('2')
+  await queued(page, 1)
+  await other.getByRole('button', { name: `${en.trip.remove}: Gion`, exact: true }).click()
+  await queued(page, 2)
+  expect(await stored(page)).toEqual(original)
+  await release(page)
+
+  await expect(page.locator('.trip-day[aria-labelledby="trip-day-2"] li[data-place-id="gion"]')).toHaveCount(1)
+  await expect(other.locator('.trip-error-toast')).toContainText(en.tools.conflict)
+  await expect(other.locator('.trip-feedback button')).toHaveCount(0)
+  expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual({ ...original, items: [{ id: 'gion', day: 2 }] })
+})
 
 test('simultaneous native saves from two tabs keep both places and stale Undo cannot overwrite a later commit', async ({ page, context }) => {
   const other = await context.newPage()

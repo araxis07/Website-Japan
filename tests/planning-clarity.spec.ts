@@ -121,7 +121,7 @@ test('published Kyoto and Kiyomizu provenance retains explicit review sources an
   })
   expect(visitSource(museum, 'hours')).toEqual({
     source: 'https://www.kyohaku.go.jp/eng/visit/info/',
-    reviewedAt: '2026-11-03',
+    reviewedAt: '2026-11-26',
   })
   expect(visitSource(museum, 'accessibility')).toEqual({
     source: 'https://www.kyohaku.go.jp/eng/visit/accessibility/',
@@ -514,7 +514,7 @@ test('expired event claims, current checks and unknown facts remain distinct in 
     await expect(hours).toHaveAttribute('data-review-status', 'reviewed')
     await expect(hours).toContainText(copy.tools.reviewCurrent)
     await expect(hours).not.toContainText(copy.tools.claimExpired)
-    await expect(hours.locator('time')).toHaveAttribute('datetime', '2026-11-03')
+    await expect(hours.locator('time')).toHaveAttribute('datetime', '2026-11-26')
     const temple = page.locator('#place-kiyomizu > .visit-details')
     await openDetails(temple)
     const currentBooking = temple.locator('.visit-facts > div').filter({ has: page.getByText(copy.tools.booking, { exact: true }) })

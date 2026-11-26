@@ -573,6 +573,7 @@ export default function PrefectureExplorer({
                 name={selectedPlace.names[lang]}
               />
             )}
+            <div ref={feedbackHost} />
             <Link
               prefetch={false}
               className="button"
@@ -584,7 +585,6 @@ export default function PrefectureExplorer({
             >
               {scope === 'places' ? tools.readTopic : copy.read} ↗
             </Link>
-            <div ref={feedbackHost} />
           </dialog>
           {scope === 'places' && (
             <section

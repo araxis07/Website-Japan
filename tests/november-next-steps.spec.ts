@@ -187,7 +187,7 @@ test('Kyoto hours and admission retain distinct event scopes and field-specific 
       for (const field of fields) {
         const fact = details.locator('.visit-facts > div').filter({ has: page.getByText(copy.tools[field], { exact: true }) })
         await expect(fact.locator('.field-source a')).toHaveAttribute('href', source)
-        await expect(fact.locator('.field-source time')).toHaveAttribute('datetime', '2026-11-03')
+        await expect(fact.locator('.field-source time')).toHaveAttribute('datetime', '2026-11-26')
       }
       const booking = details.locator('.visit-facts > div').filter({ has: page.getByText(copy.tools.booking, { exact: true }) })
       await expect(booking.locator('.field-source time').first()).toHaveAttribute('datetime', '2026-11-19')
@@ -211,7 +211,10 @@ test('Kyoto hours and admission retain distinct event scopes and field-specific 
 test('regional alternatives have source-scoped hours, reusable identities and explicit unknown entrance facts', async ({ page }) => {
   test.setTimeout(60_000)
   for (const [lang, copy] of languages) {
-    for (const [slug, id] of [['niigata', 'pref:niigata:marinepia-nihonkai'], ['toyama', 'pref:toyama:toyama-glass-art-museum']]) {
+    for (const [slug, id, hoursSource] of [
+      ['niigata', 'pref:niigata:marinepia-nihonkai', 'https://www.marinepia.or.jp/info/'],
+      ['toyama', 'pref:toyama:toyama-glass-art-museum', 'https://toyama-glass-art-museum.jp/visitor/'],
+    ]) {
       const place = places.find((place) => place.id === id)!
       await page.goto(`/${lang}/prefectures/${slug}#place-${id}`)
       const card = page.locator(`[id="place-${id}"]`)
@@ -220,8 +223,8 @@ test('regional alternatives have source-scoped hours, reusable identities and ex
       await openDetails(facts)
       for (const field of ['access', 'hours'] as const) {
         const fact = facts.locator('.visit-facts > div').filter({ has: page.getByText(copy.tools[field], { exact: true }) })
-        await expect(fact.locator('.field-source time')).toHaveAttribute('datetime', '2026-11-03')
-        await expect(fact.locator('.field-source a')).toHaveAttribute('href', /^https:\/\//)
+        await expect(fact.locator('.field-source time')).toHaveAttribute('datetime', field === 'hours' ? '2026-11-26' : '2026-11-03')
+        await expect(fact.locator('.field-source a')).toHaveAttribute('href', field === 'hours' ? hoursSource : /^https:\/\//)
       }
       for (const field of ['entrance', 'booking', 'accessibility'] as const) {
         const fact = facts.locator('.visit-facts > div').filter({ has: page.getByText(copy.tools[field], { exact: true }) })

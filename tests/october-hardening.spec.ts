@@ -703,21 +703,22 @@ for (const [lang, dict] of [
 }
 
 test('reviewed entrance and booking claims retain the source for their own field', () => {
-  for (const [id, field, source] of [
-    ['sensoji', 'entrance', 'https://www.senso-ji.jp/faq/'],
-    ['sensoji', 'accessibility', 'https://www.senso-ji.jp/faq/'],
-    ['pref:kyoto:fushimi-inari-taisha', 'entrance', 'https://inari.jp/en/map/'],
+  for (const [id, field, source, reviewedAt] of [
+    ['sensoji', 'entrance', 'https://www.senso-ji.jp/faq/', '2026-10-30'],
+    ['sensoji', 'accessibility', 'https://www.senso-ji.jp/faq/', '2026-10-30'],
+    ['pref:kyoto:fushimi-inari-taisha', 'entrance', 'https://inari.jp/en/map/', '2026-10-30'],
     [
       'osaka-museum',
       'booking',
-      'https://www.osakamushis.jp/eng/about/faq.html',
+      'https://www.osakamushis.jp/visit/group.html',
+      '2026-11-26',
     ],
   ] as const) {
     const place = places.find((place) => place.id === id)!
     const visit = visitFor(place)!
     expect(visitSource(visit, field)).toEqual({
       source,
-      reviewedAt: '2026-10-30',
+      reviewedAt,
     })
     for (const lang of ['en', 'ja', 'th'] as const)
       expect(visit[field]?.[lang].trim()).toBeTruthy()

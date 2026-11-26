@@ -814,14 +814,14 @@ export const visitDetails: Record<string, Visit> = {
       "es": "Aseos accesibles en cada planta y préstamo de sillas de ruedas. Los cochecitos pueden estar restringidos cuando las galerías estén abarrotadas; una sala de lactancia está en el primer piso.",
     },
     booking: {
-      en: 'For group visits, the museum asks visitors to submit a group application by mail or fax. Check the separate arrangements for special exhibitions.',
-      ja: '団体見学は申込書を郵送またはFAXで提出するよう博物館が案内しています。特別展の取扱いは別途確認してください。',
-      th: 'พิพิธภัณฑ์ขอให้ผู้เข้าชมเป็นกลุ่มส่งแบบฟอร์มทางไปรษณีย์หรือแฟกซ์ โปรดตรวจเงื่อนไขนิทรรศการพิเศษแยกต่างหาก',
-      "ko": "단체 관람은 우편이나 팩스로 단체 신청서를 제출하도록 안내하고 있습니다. 특별전의 별도 이용 조건도 확인하세요.",
-      "zh-CN": "对于团体参观，博物馆要求参观者通过邮寄或传真提交团体申请。查看专题展览的单独安排。",
-      "vi": "Đối với các chuyến tham quan theo nhóm, bảo tàng yêu cầu du khách nộp đơn đăng ký theo nhóm qua đường bưu điện hoặc fax. Kiểm tra các sắp xếp riêng biệt cho các cuộc triển lãm đặc biệt.",
-      "fr": "Pour les visites de groupe, le musée demande aux visiteurs de déposer une demande de groupe par courrier ou par fax. Vérifiez les dispositions distinctes pour les expositions spéciales.",
-      "es": "Para visitas grupales, el museo solicita a los visitantes que envíen una solicitud grupal por correo o fax. Consulte los arreglos separados para exposiciones especiales.",
+      en: 'For group visits, submit the application by fax only, at least one week before your visit. The museum confirms by return fax. Applications are processed in order of receipt. Check special-exhibition arrangements separately.',
+      ja: '団体見学は来館の1週間前までに申込書をFAXで送信してください。受付はFAXのみで先着順です。博物館からの返信FAXで申込完了です。特別展の取扱いは別途確認してください。',
+      th: 'สำหรับการเข้าชมเป็นหมู่คณะ ให้ส่งแบบฟอร์มทางแฟกซ์เท่านั้น อย่างน้อย 1 สัปดาห์ก่อนวันเข้าชม พิพิธภัณฑ์พิจารณาตามลำดับที่ได้รับและยืนยันทางแฟกซ์ โปรดตรวจเงื่อนไขนิทรรศการพิเศษแยกต่างหาก',
+      "ko": "단체 관람 신청서는 방문일 최소 1주일 전까지 팩스로만 제출하세요. 신청은 접수 순서대로 처리하며, 박물관에서 회신 팩스를 보내면 신청이 완료됩니다. 특별전 관람 조건은 별도로 확인하세요.",
+      "zh-CN": "团体参观请至少提前一周提交申请表，仅受理传真申请，按收到的顺序处理。收到博物馆的回复传真后，申请才算完成。特别展览的安排请另行确认。",
+      "vi": "Đoàn tham quan cần gửi đơn qua fax ít nhất một tuần trước ngày đến. Bảo tàng chỉ nhận đơn qua fax, xử lý theo thứ tự tiếp nhận và xác nhận bằng fax phản hồi. Kiểm tra riêng quy định của triển lãm đặc biệt.",
+      "fr": "Pour une visite de groupe, envoyez le formulaire uniquement par fax, au moins une semaine avant la visite. Le musée traite les demandes par ordre d’arrivée et les confirme par retour de fax. Vérifiez les conditions propres aux expositions temporaires.",
+      "es": "Para las visitas en grupo, envíe el formulario únicamente por fax al menos una semana antes de la visita. El museo tramita las solicitudes por orden de llegada y las confirma por fax. Consulte por separado las condiciones de las exposiciones especiales.",
     },
     fieldSources: {
       hours: {
@@ -833,8 +833,8 @@ export const visitDetails: Record<string, Visit> = {
         reviewedAt: '2026-11-19',
       },
       booking: {
-        source: 'https://www.osakamushis.jp/eng/about/faq.html',
-        reviewedAt: '2026-10-30',
+        source: 'https://www.osakamushis.jp/visit/group.html',
+        reviewedAt: '2026-11-26',
       },
       accessibility: {
         source: 'https://www.osakamushis.jp/eng/about/faq.html',
@@ -1048,7 +1048,7 @@ export const visitDetails: Record<string, Visit> = {
       },
       hours: {
         source: 'https://www.kiyomizudera.or.jp/access.php',
-        reviewedAt: '2026-11-03',
+        reviewedAt: '2026-11-26',
       },
       admission: {
         source: 'https://ja.kyoto.travel/times/morning/article/single.php?id=84',
@@ -1229,22 +1229,22 @@ export const visitDetails: Record<string, Visit> = {
     hours: {
       en: 'Genji (October 6–November 29, 2026): 09:00–17:30, last entry 17:00. Collection/garden-only days: 09:30–17:00, last entry 16:30. Fridays: all close 20:00, last entry 19:30. Normally closed Mondays (holiday: following day), plus December 28, 2026–January 1, 2027. December 1–20, 2026 is garden-only: galleries closed. Collection resumes December 22; check the calendar.',
       ja: '特別展「源氏物語」（2026/10/6〜11/29）は9:00〜17:30、最終入館17:00。名品ギャラリー・庭園のみは9:30〜17:00、最終16:30。金曜はいずれも20:00まで、最終19:30。原則月曜休館（祝日は翌日）、2026/12/28〜2027/1/1休館。2026/12/1〜20は庭園のみで展示室休止。名品ギャラリーは12/22再開。公式カレンダーも確認。',
-      th: 'Genji วันที่ 6 ต.ค.–29 พ.ย. 2026 เปิด 09:00–17:30 น. เข้าสุดท้าย 17:00 น. นิทรรศการประจำ/เฉพาะสวนเปิด 09:30–17:00 น. เข้าสุดท้าย 16:30 น. ศุกร์ทุกแบบปิด 20:00 น. เข้าสุดท้าย 19:30 น. ปกติปิดจันทร์ (หากเป็นวันหยุดเลื่อนไปวันถัดไป) และ 28 ธ.ค. 2026–1 ม.ค. 2027 วันที่ 1–20 ธ.ค. 2026 เปิดเฉพาะสวน ห้องจัดแสดงปิด นิทรรศการประจำกลับมา 22 ธ.ค. ตรวจปฏิทินด้วย',
+      th: 'Genji วันที่ 6 ต.ค.–29 พ.ย. 2026 เปิด 09:00–17:30 น. เข้าสุดท้าย 17:00 น. วันที่จัดแสดงคอลเล็กชันของพิพิธภัณฑ์หรือเปิดเฉพาะสวน เปิด 09:30–17:00 น. เข้าสุดท้าย 16:30 น. ศุกร์ทุกแบบปิด 20:00 น. เข้าสุดท้าย 19:30 น. ปกติปิดจันทร์ (หากเป็นวันหยุดเลื่อนไปวันถัดไป) และ 28 ธ.ค. 2026–1 ม.ค. 2027 วันที่ 1–20 ธ.ค. 2026 เปิดเฉพาะสวน ห้องจัดแสดงปิด กลับมาจัดแสดงคอลเล็กชันวันที่ 22 ธ.ค. โปรดตรวจปฏิทินด้วย',
       "ko": "겐지 특별전(2026년 10월 6일~11월 29일)은 09:00~17:30, 마지막 입장 17:00입니다. 소장품 전시 또는 정원만 개방하는 날은 09:30~17:00, 마지막 입장 16:30입니다. 금요일에는 모두 20:00까지 운영하며 마지막 입장은 19:30입니다. 보통 월요일(공휴일이면 다음 날)과 2026년 12월 28일~2027년 1월 1일에 쉽니다. 2026년 12월 1~20일에는 정원만 개방하고 전시실은 닫습니다. 소장품 전시는 12월 22일 재개됩니다. 운영 일정을 확인하세요.",
-      "zh-CN": "源氏特别展（2026年10月6日至11月29日）：09:00–17:30，最后入场17:00。常设展或仅开放庭园的日期：09:30–17:00，最后入场16:30。周五均延长至20:00，最后入场19:30。通常周一休馆（逢节假日顺延至次日），2026年12月28日至2027年1月1日也休馆。2026年12月1日至20日仅开放庭园，展厅关闭；12月22日恢复常设展。请确认日历。",
-      "vi": "Genji (6 tháng 10 – 29 tháng 11 năm 2026): 09:00–17:30, vào cửa lần cuối 17:00. Ngày triển lãm thường trực hoặc ngày chỉ mở vườn: 09:30–17:00, vào cửa lần cuối lúc 16:30. Thứ Sáu: đóng cửa lúc 20:00, vào cửa lần cuối lúc 19:30. Thường đóng cửa vào Thứ Hai (ngày lễ: ngày hôm sau), cộng với ngày 28 tháng 12 năm 2026–ngày 1 tháng 1 năm 2027. Ngày 1–20 tháng 12 năm 2026 chỉ dành cho khu vườn: các phòng trưng bày đóng cửa. Bộ sưu tập tiếp tục vào ngày 22 tháng 12; kiểm tra lịch.",
-      "fr": "Genji (6 octobre–29 novembre 2026) : 09:00–17:30, dernière entrée 17:00. Jours de collection permanente ou d’ouverture du jardin seul : 09:30–17:00, dernière entrée 16:30. Le vendredi, tous ferment à 20:00, dernière entrée 19:30. Fermeture habituelle le lundi (le lendemain si le lundi est férié), ainsi que du 28 décembre 2026 au 1er janvier 2027. Du 1er au 20 décembre 2026, seul le jardin ouvre : les galeries sont fermées. La collection permanente reprend le 22 décembre. Consultez le calendrier.",
-      "es": "Genji (6 de octubre–29 de noviembre de 2026): 09:00–17:30, última entrada 17:00. Días de colección permanente o de apertura solo del jardín: 09:30–17:00, última entrada 16:30. Los viernes todo cierra a las 20:00, última entrada 19:30. Normalmente cierra los lunes (si es festivo, al día siguiente) y del 28 de diciembre de 2026 al 1 de enero de 2027. Del 1 al 20 de diciembre de 2026 solo abre el jardín; las galerías están cerradas. La colección permanente reabre el 22 de diciembre. Consulte el calendario.",
+      "zh-CN": "源氏特别展（2026年10月6日至11月29日）：09:00–17:30，最后入场17:00。馆藏展或仅开放庭园的日期：09:30–17:00，最后入场16:30。周五均延长至20:00，最后入场19:30。通常周一休馆（逢节假日顺延至次日），2026年12月28日至2027年1月1日也休馆。2026年12月1日至20日仅开放庭园，展厅关闭；12月22日恢复馆藏展。请确认日历。",
+      "vi": "Genji (6 tháng 10 – 29 tháng 11 năm 2026): 09:00–17:30, vào cửa lần cuối 17:00. Ngày trưng bày bộ sưu tập của bảo tàng hoặc chỉ mở vườn: 09:30–17:00, vào cửa lần cuối lúc 16:30. Thứ Sáu: đóng cửa lúc 20:00, vào cửa lần cuối lúc 19:30. Thường đóng cửa vào thứ Hai (nếu trùng ngày lễ thì đóng cửa vào hôm sau) và từ ngày 28 tháng 12 năm 2026 đến ngày 1 tháng 1 năm 2027. Từ ngày 1 đến 20 tháng 12 năm 2026 chỉ mở cửa khu vườn, các phòng trưng bày đóng cửa. Các triển lãm bộ sưu tập mở lại ngày 22 tháng 12. Hãy kiểm tra lịch của bảo tàng.",
+      "fr": "Genji (6 octobre–29 novembre 2026) : 09:00–17:30, dernière entrée 17:00. Jours d’exposition des collections ou d’ouverture du jardin seul : 09:30–17:00, dernière entrée 16:30. Le vendredi, tous ferment à 20:00, dernière entrée 19:30. Fermeture habituelle le lundi (le lendemain si le lundi est férié), ainsi que du 28 décembre 2026 au 1er janvier 2027. Du 1er au 20 décembre 2026, seul le jardin ouvre : les galeries sont fermées. Les expositions des collections reprennent le 22 décembre. Consultez le calendrier.",
+      "es": "Genji (6 de octubre–29 de noviembre de 2026): 09:00–17:30, última entrada 17:00. Días de exposición de las colecciones del museo o de apertura solo del jardín: 09:30–17:00, última entrada 16:30. Los viernes todo cierra a las 20:00, última entrada 19:30. Normalmente cierra los lunes (si es festivo, al día siguiente) y del 28 de diciembre de 2026 al 1 de enero de 2027. Del 1 al 20 de diciembre de 2026 solo abre el jardín; las galerías están cerradas. Las exposiciones de las colecciones se reanudan el 22 de diciembre. Consulte el calendario.",
     },
     admission: {
       en: 'Genji (October 6–November 29, 2026), same-day: adult ¥2,200; university ¥1,200; high school ¥700. Collection: ¥700/¥350 adult/university; garden-only: ¥300/¥150. Student ID required. Genji advance ticket sales ended October 5; group rates and concessions have separate conditions. Confirm the visit type.',
       ja: '特別展「源氏物語」（2026/10/6〜11/29）の当日券は一般2,200円・大学生1,200円・高校生700円。名品ギャラリーは一般700円・大学生350円、庭園のみ300円・150円。学生証が必要。源氏物語展の前売販売は10/5終了。団体料金・減免は別条件。訪問日の公開区分を確認。',
-      th: 'Genji วันที่ 6 ต.ค.–29 พ.ย. 2026 ตั๋ววันเข้า: ผู้ใหญ่ 2,200 นักศึกษามหาวิทยาลัย 1,200 มัธยมปลาย 700 เยน นิทรรศการประจำผู้ใหญ่/มหาวิทยาลัย 700/350 เยน เฉพาะสวน 300/150 เยน นักเรียน/นักศึกษาต้องแสดงบัตร การขายตั๋วล่วงหน้า Genji สิ้นสุด 5 ต.ค. หมู่คณะและการยกเว้นมีเงื่อนไขแยก ตรวจประเภทการเข้าชมตามวัน',
+      th: 'Genji วันที่ 6 ต.ค.–29 พ.ย. 2026 ตั๋ววันเข้า: ผู้ใหญ่ 2,200 นักศึกษามหาวิทยาลัย 1,200 มัธยมปลาย 700 เยน เข้าชมคอลเล็กชันของพิพิธภัณฑ์ ผู้ใหญ่/นักศึกษามหาวิทยาลัย 700/350 เยน เฉพาะสวน 300/150 เยน นักเรียน/นักศึกษาต้องแสดงบัตร การขายตั๋วล่วงหน้า Genji สิ้นสุด 5 ต.ค. หมู่คณะและการยกเว้นมีเงื่อนไขแยก ตรวจประเภทการเข้าชมตามวัน',
       "ko": "겐지 특별전(2026년 10월 6일~11월 29일) 당일권은 성인 2,200엔, 대학생 1,200엔, 고등학생 700엔입니다. 소장품 전시는 성인/대학생 700엔/350엔, 정원만 관람하면 300엔/150엔입니다. 학생증이 필요합니다. 겐지전 예매권 판매는 10월 5일 종료되었습니다. 단체 요금과 할인은 별도 조건이 있으므로 관람 유형을 확인하세요.",
-      "zh-CN": "源氏特别展（2026年10月6日至11月29日）当日票：成人2,200日元、大学生1,200日元、高中生700日元。常设展成人/大学生票为700/350日元；仅庭园票为300/150日元。学生须出示学生证。源氏展预售票已于10月5日停售；团体票和优惠另有条件。请确认参观类型。",
-      "vi": "Genji (6 tháng 10 – 29 tháng 11 năm 2026), cùng ngày: người lớn 2.200 yên; đại học 1.200 yên; trung học ¥700. Triển lãm thường trực: ¥700/¥350 người lớn/đại học; chỉ dành cho khu vườn: ¥300/¥150. Cần có ID sinh viên. Việc bán vé trước Genji kết thúc vào ngày 5 tháng 10; giá nhóm và ưu đãi có điều kiện riêng biệt. Xác nhận loại lượt truy cập.",
-      "fr": "Genji (6 octobre-29 novembre 2026), le jour même : adulte 2 200 ¥ ; étudiant 1 200 ¥ ; lycéen 700 ¥. Collection permanente : 700 ¥/350 ¥ adulte/étudiant ; jardin uniquement : 300 ¥/150 ¥. Carte d'étudiant requise. La prévente des billets pour Genji s'est terminée le 5 octobre ; les tarifs de groupe et les réductions ont des conditions distinctes. Confirmez le type de visite.",
-      "es": "Genji (6 de octubre–29 de noviembre de 2026), entrada del día: adulto 2.200 ¥; estudiante universitario 1.200 ¥; estudiante de bachillerato 700 ¥. Colección permanente: adulto/universitario 700/350 ¥; solo jardín 300/150 ¥. Se exige carné de estudiante. La venta anticipada de Genji terminó el 5 de octubre; los grupos y descuentos tienen condiciones propias. Confirme el tipo de visita.",
+      "zh-CN": "源氏特别展（2026年10月6日至11月29日）当日票：成人2,200日元、大学生1,200日元、高中生700日元。馆藏展成人/大学生票为700/350日元；仅庭园票为300/150日元。学生须出示学生证。源氏展预售票已于10月5日停售；团体票和优惠另有条件。请确认参观类型。",
+      "vi": "Vé trong ngày cho triển lãm Genji (6 tháng 10 – 29 tháng 11 năm 2026): người lớn 2.200 yên, sinh viên đại học 1.200 yên, học sinh trung học phổ thông 700 yên. Vé xem bộ sưu tập: người lớn 700 yên, sinh viên đại học 350 yên. Vé chỉ vào vườn: 300 và 150 yên tương ứng. Học sinh và sinh viên cần xuất trình thẻ. Vé bán trước cho triển lãm Genji đã ngừng bán ngày 5 tháng 10. Giá vé đoàn và các diện ưu đãi có điều kiện riêng. Hãy kiểm tra loại vé theo ngày tham quan.",
+      "fr": "Genji (6 octobre-29 novembre 2026), le jour même : adulte 2 200 ¥ ; étudiant à l’université 1 200 ¥ ; lycéen 700 ¥. Expositions des collections : 700 ¥/350 ¥ adulte/étudiant à l’université ; jardin uniquement : 300 ¥/150 ¥. Justificatif de scolarité requis pour les tarifs étudiants et lycéens. La prévente des billets pour Genji s'est terminée le 5 octobre ; les tarifs de groupe et les réductions ont des conditions distinctes. Confirmez le type de visite.",
+      "es": "Genji (6 de octubre–29 de noviembre de 2026), entrada del día: adulto 2.200 ¥; estudiante universitario 1.200 ¥; estudiante de bachillerato 700 ¥. Exposiciones de las colecciones: adulto/universitario 700/350 ¥; solo jardín 300/150 ¥. Se exige carné de estudiante. La venta anticipada de Genji terminó el 5 de octubre; los grupos y descuentos tienen condiciones propias. Confirme el tipo de visita.",
     },
     booking: {
       en: 'The Tale of Genji special exhibition (October 6–November 29, 2026) does not require advance ticket reservations. Check the museum’s requirements for other exhibitions.',
@@ -1287,11 +1287,11 @@ export const visitDetails: Record<string, Visit> = {
       },
       hours: {
         source: 'https://www.kyohaku.go.jp/eng/visit/info/',
-        reviewedAt: '2026-11-03',
+        reviewedAt: '2026-11-26',
       },
       admission: {
         source: 'https://www.kyohaku.go.jp/eng/visit/info/',
-        reviewedAt: '2026-11-03',
+        reviewedAt: '2026-11-26',
       },
       entrance: {
         source: 'https://www.kyohaku.go.jp/jp/assets/visit/access/bus-map.pdf',

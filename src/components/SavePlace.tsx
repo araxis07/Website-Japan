@@ -42,12 +42,16 @@ export default function SavePlace({
         aria-label={`${saved ? copy.remove : copy.save}: ${name}`}
         onClick={() =>
           change(
-            (current) => ({
-              ...current,
-              items: saved
-                ? current.items.filter((item) => item.id !== id)
-                : [...current.items, { id, day: 0 }],
-            }),
+            (current) => {
+              if (!saved && current.items.some((item) => item.id === id))
+                return { unchanged: copy.saved }
+              return {
+                ...current,
+                items: saved
+                  ? current.items.filter((item) => item.id !== id)
+                  : [...current.items, { id, day: 0 }],
+              }
+            },
             saved ? copy.removed : copy.added,
             saved ? JSON.stringify(trip) : undefined,
           )

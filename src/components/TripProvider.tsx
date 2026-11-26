@@ -63,7 +63,7 @@ type Context = {
   tools: Dictionary['tools']
   noticeAreaNames: Record<string, string>
   change: (
-    update: (trip: Trip) => Trip | null,
+    update: (trip: Trip) => Trip | { unchanged: string } | null,
     message: string,
     expected?: string,
   ) => Promise<boolean>
@@ -146,10 +146,12 @@ export default function TripProvider({
     error: '',
     message: '',
     sequence: 0,
+    allowUndo: false,
   })
   const feedbackPanel = useRef<HTMLDivElement>(null)
   const errorPanel = useRef<HTMLDivElement>(null)
   const notices = useRef<HTMLDivElement>(null)
+  const seenFeedbackSequence = useRef(0)
   useEffect(() => {
     const element = notices.current
     if (!element || feedbackHost) return
@@ -161,9 +163,26 @@ export default function TripProvider({
     return () => { observer.disconnect(); root.style.removeProperty('--trip-notices-height') }
   }, [feedbackHost])
   useEffect(() => {
-    if (feedbackHost && feedback.error)
+    const isNew = seenFeedbackSequence.current !== feedback.sequence
+    seenFeedbackSequence.current = feedback.sequence
+    const dialog = feedbackHost?.closest('dialog[open]')
+    if (!dialog) return
+    if (feedback.error) {
       errorPanel.current?.scrollIntoView({ block: 'nearest' })
-  }, [feedback.error, feedback.sequence, feedbackHost])
+    } else if (isNew && feedback.message && feedbackPanel.current) {
+      const focused = document.activeElement
+      // Leave a keyboard user's new focus target in view while a write completes.
+      if (
+        focused?.matches(':focus-visible') &&
+        dialog.contains(focused) &&
+        !focused.closest('.save-place, .trip-notices')
+      ) return
+      const visibleBottom = dialog.getBoundingClientRect().top +
+        dialog.clientTop + dialog.clientHeight
+      const hiddenBelow = feedbackPanel.current.getBoundingClientRect().bottom - visibleBottom
+      if (hiddenBelow > 0) dialog.scrollTop += Math.ceil(hiddenBelow)
+    }
+  }, [feedback.error, feedback.message, feedback.sequence, feedbackHost])
   const clearDraftTarget = useCallback((missing = false) => {
     setDraftTarget(null)
     if (missing)
@@ -171,6 +190,7 @@ export default function TripProvider({
         error: tools.draftFieldMissing,
         message: '',
         sequence: previous.sequence + 1,
+        allowUndo: false,
       }))
   }, [tools.draftFieldMissing])
   const [history, setHistory] = useState<{
@@ -194,11 +214,12 @@ export default function TripProvider({
     window.addEventListener('storage', removed)
     return () => window.removeEventListener('storage', removed)
   }, [])
-  const showFeedback = (error: string, message: string) =>
+  const showFeedback = (error: string, message: string, allowUndo = true) =>
     setFeedback((previous) => ({
       error,
       message,
       sequence: previous.sequence + 1,
+      allowUndo,
     }))
   useEffect(() => {
     const panel = feedbackPanel.current
@@ -322,7 +343,7 @@ export default function TripProvider({
         )}
         <div className="trip-feedback" role="status" ref={feedbackPanel} tabIndex={-1}>
           {feedback.message && <span key={feedback.sequence}>{feedback.message}</span>}
-          {feedback.message && history && (
+          {feedback.message && feedback.allowUndo && history && (
             <button
               type="button"
               onClick={async (event) => {
@@ -408,6 +429,13 @@ export default function TripProvider({
                 if (!next) {
                   showFeedback(copy.limit, '')
                   return false
+                }
+                if ('unchanged' in next) {
+                  committed(() => {
+                    window.dispatchEvent(new Event('trip-change'))
+                    showFeedback('', next.unchanged, false)
+                  })
+                  return true
                 }
                 return persist(next, message, group, committed)
               }
