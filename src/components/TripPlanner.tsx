@@ -257,7 +257,7 @@ export default function TripPlanner({
       {!trip.items.length && (
         <section className="trip-empty-intro" aria-labelledby="trip-start-title">
           <h2 id="trip-start-title">{copy.empty}</h2>
-          <TripStarter plans={starterPlans} />
+          <TripStarter plans={starterPlans} onApplied={selectDay} />
           <div className="trip-empty-choices">
             <Link href={`/${lang}/explore?scope=places&view=list`}>
               {tools.manualStart} ↗

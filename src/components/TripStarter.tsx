@@ -8,7 +8,10 @@ export type StarterPlans = Pick<
   typeof prefecturePlans,
   'tokyo' | 'kyoto' | 'osaka' | 'hokkaido' | 'okinawa'
 >
-export default function TripStarter({ plans }: { plans: StarterPlans }) {
+export default function TripStarter({ plans, onApplied }: {
+  plans: StarterPlans
+  onApplied: (day: number, origin: Element) => void
+}) {
   const { tools, copy, lang } = useTrip()
   const [base, setBase] = useState<keyof typeof plans>('tokyo')
   const [requestedDays, setDays] = useState(2)
@@ -84,6 +87,7 @@ export default function TripStarter({ plans }: { plans: StarterPlans }) {
           key={`${base}:${days}:${interest}`}
           entries={entries}
           days={days}
+          onApplied={onApplied}
         />
       ) : (
         <p>{copy.empty}</p>

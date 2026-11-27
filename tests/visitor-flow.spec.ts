@@ -410,3 +410,72 @@ test('a fresh narrow Thai trip exposes a start choice before scrolling and prese
   await expect(imported).toHaveCount(0)
   expect(await readStorage(page, tripKey)).toBeNull()
 })
+
+test('keyboard starter preview and Cancel retain focus, then commit selects the first added day and Undo restores the plan', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/en/my-trip')
+  const starter = page.locator('.trip-starter')
+  await starter.locator(':scope > summary').focus()
+  await page.keyboard.press('Enter')
+  await starter.getByRole('combobox', { name: en.tools.category, exact: true }).selectOption('museum')
+  const apply = starter.getByRole('button', { name: en.tools.apply, exact: true })
+  const preview = starter.locator('.import-preview')
+  await apply.focus()
+  await page.keyboard.press('Enter')
+  await expect(preview.getByRole('heading', { name: en.tools.preview, exact: true })).toBeFocused()
+  await preview.getByRole('button', { name: en.tools.cancel, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await expect(preview).toHaveCount(0)
+  await expect(apply).toBeFocused()
+  await expect(apply).toBeInViewport({ ratio: 1 })
+  expect(await readStorage(page, tripKey)).toBeNull()
+
+  await page.keyboard.press('Enter')
+  await preview.getByRole('combobox', { name: en.tools.startDay, exact: true }).selectOption('2')
+  await expect(preview.locator('ol > li')).toHaveText(['Tokyo National Museum · Day 3'])
+  await preview.getByRole('button', { name: en.tools.applyConfirm, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  const day = page.locator('#trip-day-3')
+  await expect(day).toBeFocused()
+  await expect.poll(() => day.evaluate((heading) =>
+    heading.getBoundingClientRect().top >=
+    document.querySelector('.site-header')!.getBoundingClientRect().bottom,
+  )).toBe(true)
+  await expect(page.getByRole('combobox', { name: en.tools.editDay, exact: true })).toHaveValue('3')
+  await expect.poll(async () => (await storedTrip(page)).items).toEqual([{ id: 'tokyo-museum', day: 3 }])
+  await page.locator('.trip-feedback').getByRole('button', { name: en.tools.undo, exact: true }).click()
+  await expect(page.locator('.trip-empty-intro')).toBeVisible()
+  expect(await storedTrip(page)).toEqual(emptyTrip)
+})
+
+test('keyboard guide application returns to its opener and preserves existing visits, stays and Undo', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const original: Trip = {
+    ...emptyTrip,
+    title: 'Example plan',
+    items: [{ id: 'gion', day: 2, note: 'Keep this visit' }],
+    stays: [{ id: 'example-stay', name: 'Example hotel', from: 1, to: 2 }],
+  }
+  await page.goto('/en/prefectures/kyoto#suggested-plan')
+  await page.evaluate(async ({ key, trip }) => {
+    await window.seedTestStorage(key, JSON.stringify(trip))
+    dispatchEvent(new Event('trip-change'))
+  }, { key: tripKey, trip: original })
+  const apply = page.locator('#suggested-plan .apply-plan > button')
+  const preview = page.locator('#suggested-plan .apply-plan > .import-preview')
+  await apply.focus()
+  await page.keyboard.press('Enter')
+  await expect(preview.getByRole('heading', { name: en.tools.preview, exact: true })).toBeFocused()
+  await preview.getByRole('button', { name: en.tools.applyConfirm, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await expect(preview).toHaveCount(0)
+  await expect(apply).toBeFocused()
+  await expect(apply).toBeInViewport({ ratio: 1 })
+  await expect(page).toHaveURL('/en/prefectures/kyoto#suggested-plan')
+  const saved = await storedTrip(page)
+  expect(saved.items.length).toBeGreaterThan(original.items.length)
+  expect(saved.items.find((item) => item.id === 'gion')).toEqual(original.items[0])
+  expect(saved.stays).toEqual(original.stays)
+  await page.locator('.trip-feedback').getByRole('button', { name: en.tools.undo, exact: true }).click()
+  await expect.poll(() => storedTrip(page)).toEqual(original)
+})
