@@ -1480,24 +1480,24 @@ html[lang='th'] .place-search-results {
 }
 
 @media screen and (max-width: 480px) {
-  .planner-page .planner-heading .section-japanese {
+  .planner-page:has(.trip-advanced[data-pristine="true"]) .planner-heading > p {
     display: none;
   }
-  .planner-page .planner-heading h1 {
+  .planner-page:has(.trip-advanced[data-pristine="true"]) .planner-heading .section-japanese {
+    display: none;
+  }
+  .planner-page:has(.trip-advanced[data-pristine="true"]) .planner-heading h1 {
     font-size: 2.25rem;
   }
-  .planner-page .planner-heading > p {
-    font-size: 1rem;
-  }
-  .planner-page .trip-empty-intro h2 {
+  .planner-page:has(.trip-advanced[data-pristine="true"]) .trip-empty-intro h2 {
     font-size: 1.5rem;
     line-height: 1.35;
   }
-  .planner-page .trip-starter {
+  .planner-page:has(.trip-advanced[data-pristine="true"]) .trip-starter {
     margin-block: 0.5rem;
     padding: 0.5rem;
   }
-  .planner-page .trip-empty-choices {
+  .planner-page:has(.trip-advanced[data-pristine="true"]) .trip-empty-choices {
     margin-block: 0.5rem;
   }
 }

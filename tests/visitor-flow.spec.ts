@@ -308,10 +308,12 @@ for (const [lang, copy] of [
   })
 }
 
-async function expectFreshNarrowStart(page: Page, lang: 'th' | 'vi', copy: typeof th) {
+async function expectFreshNarrowStart(page: Page, lang: 'th' | 'vi', copy: typeof th, fallbackFonts = false) {
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto(`/${lang}/my-trip`)
   await expect(page.locator('.trip-empty-intro')).toBeVisible()
+  if (fallbackFonts)
+    await page.addStyleTag({ content: ':root { --serif: serif; --sans: sans-serif; } .site-header .brand strong, .planner-heading h1 { letter-spacing: .04em; }' })
   await page.evaluate(() => document.fonts.ready)
   expect(await readStorage(page, tripKey)).toBeNull()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
@@ -322,19 +324,49 @@ async function expectFreshNarrowStart(page: Page, lang: 'th' | 'vi', copy: typeo
   // Check the untouched first screen before Playwright can scroll a control into view.
   await expect.soft.poll(() => starts.evaluateAll((elements) => {
     const header = document.querySelector('.site-header')!.getBoundingClientRect()
-    return elements.some((element) => {
+    const boxes = elements.map((element) => {
       const rect = element.getBoundingClientRect()
-      return rect.width > 0 && rect.height > 0 && rect.left >= 0 &&
-        rect.right <= window.innerWidth && rect.top >= header.bottom &&
-        rect.bottom <= window.innerHeight
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height }
     })
-  }), { message: 'An existing start choice fits fully below the header on the initial screen' }).toBe(true)
+    const lines = (selector: string) => {
+      const element = document.querySelector(selector)!
+      return element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight)
+    }
+    return {
+      startVisible: boxes.some((rect) => rect.width > 0 && rect.height > 0 &&
+        rect.left >= 0 && rect.right <= window.innerWidth &&
+        rect.top >= header.bottom && rect.bottom <= window.innerHeight),
+      headerBottom: header.bottom,
+      brandLines: lines('.brand strong'),
+      titleLines: lines('.planner-heading h1'),
+      starts: boxes,
+    }
+  }), { message: 'An existing start choice fits fully below the header on the initial screen' }).toMatchObject({ startVisible: true })
   await expect.soft(page.getByText(copy.tools.savedLocal, { exact: true })).toHaveCount(0)
   await expect(page.getByText(copy.trip.local, { exact: true })).toHaveCount(1)
 }
 
 test('a fresh narrow Vietnamese trip exposes a start choice before scrolling without claiming a save', async ({ page }) => {
   await expectFreshNarrowStart(page, 'vi', vi)
+})
+
+test('Vietnamese fallback typography preserves a fresh start and enlarged text remains usable', async ({ page }) => {
+  await expectFreshNarrowStart(page, 'vi', vi, true)
+  // Enlarged text may need scrolling; retain reflow and native controls rather than a fixed fold.
+  await page.addStyleTag({ content: 'html { font-size: 20px; } .site-header .brand strong { font-size: 24px; }' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  const summary = page.locator('.trip-starter > summary')
+  await expect(summary).toHaveAccessibleName(vi.tools.starter)
+  await summary.scrollIntoViewIfNeeded()
+  const box = await summary.boundingBox()
+  expect(Number(box!.height.toFixed(3))).toBeGreaterThanOrEqual(44)
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  const starter = page.locator('.trip-starter')
+  await expect(starter).toHaveAttribute('open', '')
+  await expect(starter.getByRole('combobox', { name: vi.tools.arrivalBase, exact: true })).toBeVisible()
+  expect(await readStorage(page, tripKey)).toBeNull()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
 test('a fresh narrow Thai trip exposes a start choice before scrolling and preserves unsaved entry paths', async ({ page }) => {
