@@ -1,7 +1,9 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { readStorage, test, expect, openDetails } from './fixtures'
 import { emptyTrip, tripKey } from '../src/lib/trip'
 import en from '../src/i18n/dictionaries/en.json'
+import th from '../src/i18n/dictionaries/th.json'
+import fr from '../src/i18n/dictionaries/fr.json'
 
 const lockKey = `japan-travel:storage:${tripKey}`
 async function stored(page: Page) {
@@ -24,6 +26,24 @@ async function queued(page: Page, count: number) {
   await expect.poll(() => page.evaluate(async (key) =>
     (await navigator.locks.query()).pending?.filter((lock) => lock.name === key).length,
   lockKey)).toBe(count)
+}
+
+async function expectRetryVisible(control: Locator) {
+  await expect.poll(() => control.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    const header = document.querySelector('.site-header')!.getBoundingClientRect()
+    const alert = document.querySelector('.trip-error-toast')?.getBoundingClientRect()
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    return {
+      fullyVisible: rect.left >= 0 && rect.right <= innerWidth &&
+        rect.top >= header.bottom && rect.bottom <= innerHeight,
+      clearsAlert: !alert || rect.bottom <= alert.top || rect.top >= alert.bottom ||
+        rect.right <= alert.left || rect.left >= alert.right,
+      receivesPointer: hit === element || (hit !== null && element.contains(hit)),
+      top: rect.top, bottom: rect.bottom, headerBottom: header.bottom,
+      alertTop: alert?.top, alertBottom: alert?.bottom,
+    }
+  })).toMatchObject({ fullyVisible: true, clearsAlert: true, receivesPointer: true })
 }
 
 test('two queued saves of the same place commit once and only the first tab can Undo', async ({ page, context, browserName }) => {
@@ -276,6 +296,7 @@ test('a checkpoint failure rolls back the mirror, keeps the draft and preserves 
 })
 
 test('keyboard plan application keeps its preview and storage on failure or conflict and can retry a failed write', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
   const original = { ...emptyTrip, title: 'Original example plan' }
   await page.goto('/en/prefectures/kyoto#suggested-plan')
   await page.evaluate(async ({ key, trip }) => {
@@ -294,11 +315,13 @@ test('keyboard plan application keeps its preview and storage on failure or conf
     IDBObjectStore.prototype.put = function () { throw new DOMException('Full', 'QuotaExceededError') }
   })
   await confirm.focus()
+  await expectRetryVisible(confirm)
   await page.keyboard.press('Enter')
   await expect(page.locator('.trip-error-toast')).toContainText(en.trip.error)
   await expect(preview).toBeVisible()
   await expect(preview.locator('ol > li')).toHaveText(proposed)
   await expect(confirm).toBeFocused()
+  await expectRetryVisible(confirm)
   expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual(original)
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = (window as unknown as { applyCheckpointPut: typeof IDBObjectStore.prototype.put }).applyCheckpointPut
@@ -323,11 +346,14 @@ test('keyboard plan application keeps its preview and storage on failure or conf
   await expect(page.locator('.trip-error-toast')).toContainText(en.tools.conflict)
   await expect(preview).toBeVisible()
   await expect(confirm).toBeFocused()
+  await expectRetryVisible(confirm)
   expect(JSON.parse((await readStorage(page, tripKey))!)).toEqual(newer)
   await other.close()
 })
 
-test('a pending keyboard starter commit respects a different focus target chosen before the write completes', async ({ page, context }) => {
+for (const outcome of ['success', 'failure'] as const)
+test(`a pending keyboard starter ${outcome} respects a different focus target chosen before the write completes`, async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
   await page.goto('/en/my-trip')
   const starter = page.locator('.trip-starter')
   await openDetails(starter)
@@ -336,6 +362,10 @@ test('a pending keyboard starter commit respects a different focus target chosen
   const confirm = starter.getByRole('button', { name: en.tools.applyConfirm, exact: true })
   const other = await context.newPage()
   await other.goto('/en/about')
+  if (outcome === 'failure')
+    await page.evaluate(() => {
+      IDBObjectStore.prototype.put = function () { throw new DOMException('Full', 'QuotaExceededError') }
+    })
   await hold(other)
   await confirm.focus()
   await page.keyboard.press('Enter')
@@ -343,10 +373,64 @@ test('a pending keyboard starter commit respects a different focus target chosen
   const next = page.locator('.planner-explore')
   await next.focus()
   await release(other)
-  await expect(page.locator('.trip-empty-intro')).toHaveCount(0)
+  if (outcome === 'success')
+    await expect(page.locator('.trip-empty-intro')).toHaveCount(0)
+  else {
+    await expect(page.locator('.trip-error-toast')).toContainText(en.trip.error)
+    await expect(starter.locator('.import-preview')).toBeVisible()
+  }
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   await expect(next).toBeFocused()
-  await expect(page.getByRole('combobox', { name: en.tools.editDay, exact: true })).toHaveValue('all')
-  expect(JSON.parse((await readStorage(page, tripKey))!).items.length).toBeGreaterThan(0)
+  if (outcome === 'success') {
+    await expect(page.getByRole('combobox', { name: en.tools.editDay, exact: true })).toHaveValue('all')
+    expect(JSON.parse((await readStorage(page, tripKey))!).items.length).toBeGreaterThan(0)
+  } else expect(await readStorage(page, tripKey)).toBeNull()
   await other.close()
+})
+
+for (const [lang, copy] of [['th', th], ['fr', fr]] as const)
+test(`a failed fresh ${lang} starter keeps its compact layout and usable keyboard retry before committing the actual day`, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto(`/${lang}/my-trip`)
+  const starter = page.locator('.trip-starter')
+  await openDetails(starter)
+  await starter.getByRole('combobox', { name: copy.tools.category, exact: true }).selectOption('museum')
+  await starter.getByRole('button', { name: copy.tools.apply, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  const preview = starter.locator('.import-preview')
+  await expect(preview).toBeVisible()
+  await preview.getByRole('combobox', { name: copy.tools.startDay, exact: true }).selectOption('2')
+  const proposed = await preview.locator('ol > li').allTextContents()
+  const headingHeight = await page.locator('.planner-heading h1').evaluate((element) => element.getBoundingClientRect().height)
+  const advanced = page.locator('#trip-advanced-content')
+  await expect(advanced).toBeHidden()
+  const confirm = preview.getByRole('button', { name: copy.tools.applyConfirm, exact: true })
+  await confirm.focus()
+  await expectRetryVisible(confirm)
+  await page.evaluate(() => {
+    Object.assign(window, { applyCheckpointPut: IDBObjectStore.prototype.put })
+    IDBObjectStore.prototype.put = function () { throw new DOMException('Full', 'QuotaExceededError') }
+  })
+  await page.keyboard.press('Enter')
+  const alert = page.locator('.trip-error-toast')
+  await expect(alert).toContainText(copy.trip.error)
+  await expect(alert).toBeInViewport()
+  await expect.poll(() => alert.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    return rect.top >= 0 && rect.bottom <= innerHeight
+  })).toBe(true)
+  await expect(confirm).toBeFocused()
+  await expectRetryVisible(confirm)
+  await expect(advanced).toBeHidden()
+  expect(await page.locator('.planner-heading h1').evaluate((element) => element.getBoundingClientRect().height)).toBe(headingHeight)
+  await expect(preview.locator('ol > li')).toHaveText(proposed)
+  await expect(preview.getByRole('combobox', { name: copy.tools.startDay, exact: true })).toHaveValue('2')
+  expect(await readStorage(page, tripKey)).toBeNull()
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = (window as unknown as { applyCheckpointPut: typeof IDBObjectStore.prototype.put }).applyCheckpointPut
+  })
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#trip-day-3')).toBeFocused()
+  await expect(page.getByRole('combobox', { name: copy.tools.editDay, exact: true })).toHaveValue('3')
+  expect(JSON.parse((await readStorage(page, tripKey))!).items).toEqual([{ id: 'tokyo-museum', day: 3 }])
 })

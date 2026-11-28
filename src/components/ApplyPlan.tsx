@@ -15,6 +15,8 @@ export default function ApplyPlan({
   const { writing, trip, change, copy, tools, lang } = useTrip()
   const [before, setBefore] = useState<string | null>(null)
   const [start, setStart] = useState(1)
+  const [retrySequence, setRetrySequence] = useState(0)
+  const retryFocus = useRef<{ origin: HTMLButtonElement; moved: () => boolean; cleanup: () => void } | null>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const previewHeading = useRef<HTMLHeadingElement>(null)
   const focusPreview = useRef(false)
@@ -34,7 +36,37 @@ export default function ApplyPlan({
       }
     }
   }, [before])
-  useEffect(() => () => restoreFocus.current?.cleanup(), [])
+  useEffect(() => {
+    if (!retrySequence) return
+    const frame = requestAnimationFrame(() => {
+      const pending = retryFocus.current
+      retryFocus.current = null
+      if (!pending) return
+      const { origin, moved, cleanup } = pending
+      cleanup()
+      if (!origin.isConnected || moved() ||
+          (document.activeElement !== origin && document.activeElement !== document.body)) return
+      origin.focus({ preventScroll: true })
+      if (document.activeElement !== origin) return
+      const bounds = origin.getBoundingClientRect()
+      const header = document.querySelector('.site-header')?.getBoundingClientRect()
+      const notices = document.querySelector('.trip-notices')?.getBoundingClientRect()
+      const visibleTop = Math.max(0, header?.bottom ?? 0)
+      const visibleBottom = notices && bounds.right > notices.left && bounds.left < notices.right
+        ? Math.min(window.innerHeight, notices.top)
+        : window.innerHeight
+      if (bounds.top < visibleTop || bounds.bottom > visibleBottom)
+        window.scrollBy({
+          top: (bounds.top + bounds.bottom - visibleTop - visibleBottom) / 2,
+          behavior: 'instant',
+        })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [retrySequence])
+  useEffect(() => () => {
+    restoreFocus.current?.cleanup()
+    retryFocus.current?.cleanup()
+  }, [])
   const incoming = {
     version: 1 as const,
     days: start + days - 1,
@@ -105,7 +137,15 @@ export default function ApplyPlan({
               const trackFocus = (event: FocusEvent) => {
                 if (event.target !== origin) focusMoved = true
               }
-              if (keyboard) document.addEventListener('focusin', trackFocus)
+              const trackPointer = () => { focusMoved = true }
+              const cleanup = () => {
+                document.removeEventListener('focusin', trackFocus)
+                document.removeEventListener('pointerdown', trackPointer)
+              }
+              if (keyboard) {
+                document.addEventListener('focusin', trackFocus)
+                document.addEventListener('pointerdown', trackPointer)
+              }
               let saved: boolean
               try {
                 saved = await change(
@@ -118,29 +158,34 @@ export default function ApplyPlan({
                   before,
                 )
               } catch (error) {
-                if (keyboard) document.removeEventListener('focusin', trackFocus)
+                if (keyboard) cleanup()
                 throw error
               }
               if (!saved) {
-                if (keyboard) document.removeEventListener('focusin', trackFocus)
+                if (keyboard && origin.isConnected && !focusMoved &&
+                    (document.activeElement === origin || document.activeElement === document.body)) {
+                  retryFocus.current?.cleanup()
+                  retryFocus.current = { origin, moved: () => focusMoved, cleanup }
+                  setRetrySequence((value) => value + 1)
+                } else if (keyboard) cleanup()
                 return
               }
               if (keyboard && !focusMoved &&
                   (document.activeElement === origin || document.activeElement === document.body)) {
                 if (addedDay !== undefined && onApplied) {
-                  document.removeEventListener('focusin', trackFocus)
+                  cleanup()
                   onApplied(addedDay, origin)
                 } else if (opener.current?.isConnected) {
                   restoreFocus.current = {
                     origin,
                     moved: () => focusMoved,
-                    cleanup: () => document.removeEventListener('focusin', trackFocus),
+                    cleanup,
                   }
                 } else {
-                  document.removeEventListener('focusin', trackFocus)
+                  cleanup()
                 }
               } else if (keyboard) {
-                document.removeEventListener('focusin', trackFocus)
+                cleanup()
               }
               setBefore(null)
             }} disabled={writing}

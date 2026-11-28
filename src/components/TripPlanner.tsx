@@ -143,7 +143,6 @@ export default function TripPlanner({
       ['version', 'days', 'items'].includes(key),
     ) &&
     Object.keys(drafts).length === 0 &&
-    !error &&
     !canUndo &&
     pendingDays === null
   const updateEntry = (
