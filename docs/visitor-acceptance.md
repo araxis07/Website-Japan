@@ -56,6 +56,7 @@ Use one copy per novice or device session. Record an anonymous participant code,
 | Task | Status | Completion time / help needed | Redacted observation |
 | --- | --- | --- | --- |
 | Find Gion, save it and assign a day | Not Run | — | — |
+| Find the same destination in the Explore list after selecting it on the map. Then open the map from a result and return to that result | Not Run | — | — |
 | Match list/map/timeline references with an unmapped stop, select every coincident visit by touch/keyboard, and explain pin/route-origin/entrance limitations | Not Run | — | — |
 | Compare a Kyoto visit outside an event period on the website and in the offline guide, and find the official source for current booking conditions | Not Run | — | — |
 | Reach Travel today from the homepage with an empty trip, then choose a starting path | Not Run | — | — |

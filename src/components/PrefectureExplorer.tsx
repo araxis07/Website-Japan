@@ -30,6 +30,7 @@ type Entry = {
   })[]
 }
 const subscribeToHydration = () => () => {}
+const resultsPerPage = 12
 // Load catalog guides on selection rather than prefetching transient filtered results.
 export default function PrefectureExplorer({
   entries,
@@ -50,7 +51,11 @@ export default function PrefectureExplorer({
 }) {
   const revealMap = useRef(false)
   const revealResults = useRef(false)
-  const returnTarget = useRef<HTMLButtonElement | null>(null)
+  const returnTarget = useRef<{
+    button: HTMLButtonElement
+    id: string
+    scope: string
+  } | null>(null)
   const sheet = useRef<HTMLDialogElement>(null)
   const feedbackHost = useRef<HTMLDivElement>(null)
   const { setFeedbackHost } = useTrip()
@@ -122,7 +127,7 @@ export default function PrefectureExplorer({
   )
   const pageCount = Math.max(
     1,
-    Math.ceil((scope === 'places' ? foundPlaces.length : filtered.length) / 12),
+    Math.ceil((scope === 'places' ? foundPlaces.length : filtered.length) / resultsPerPage),
   )
   const page = Math.max(
     1,
@@ -133,7 +138,7 @@ export default function PrefectureExplorer({
         : 1,
     ),
   )
-  const start = (page - 1) * 12
+  const start = (page - 1) * resultsPerPage
   const changePage = (page: number) => {
     updateFilters({ page: String(page) }, true)
     requestAnimationFrame(() => {
@@ -161,6 +166,11 @@ export default function PrefectureExplorer({
   )
   const selectedPlace =
     foundPlaces.find((p) => p.id === selected) || foundPlaces[0]
+  const selectedIndex = !selected
+    ? -1
+    : scope === 'places'
+      ? foundPlaces.findIndex((place) => place.id === selected)
+      : filtered.findIndex((entry) => entry.slug === selected)
   const active =
     filtered.find((p) =>
       scope === 'places'
@@ -179,20 +189,34 @@ export default function PrefectureExplorer({
   useEffect(() => {
     if (!revealResults.current || view !== 'list') return
     revealResults.current = false
-    const target = returnTarget.current?.isConnected
-      ? returnTarget.current
-      : document.getElementById('search-results-heading')
-    target?.scrollIntoView({ block: 'center' })
-    target?.focus({ preventScroll: true })
-  }, [view])
+    const previous = returnTarget.current
+    returnTarget.current = null
+    const target = selectedIndex >= 0 && previous && previous.id === selected &&
+      previous.scope === scope && previous.button.isConnected
+      ? previous.button
+      : selectedIndex >= 0
+        ? document.querySelector<HTMLElement>(scope === 'places'
+            ? '.place-search-results li[data-selected="true"] > a'
+            : '.prefecture-grid li[data-selected="true"] h3 > a')
+        : null
+    const focusTarget = target ?? document.getElementById('search-results-heading')
+    focusTarget?.scrollIntoView({ block: 'center' })
+    focusTarget?.focus({ preventScroll: true })
+  }, [view, selected, scope, selectedIndex])
   const showPlace = (
     button: HTMLButtonElement,
     place: string,
     scope: string,
   ) => {
-    returnTarget.current = button
+    returnTarget.current = { button, id: place, scope }
     revealMap.current = true
     updateFilters({ place, scope, view: 'map' }, true)
+  }
+  const returnToList = () => {
+    if (view === 'list') return
+    const targetPage = selectedIndex < 0 ? page : Math.floor(selectedIndex / resultsPerPage) + 1
+    revealResults.current = true
+    updateFilters({ view: 'list', ...(targetPage === page ? {} : { page: String(targetPage) }) })
   }
   const choose = (id: string) => {
     updateFilters({ place: id }, true)
@@ -400,7 +424,7 @@ export default function PrefectureExplorer({
         <button
           type="button"
           aria-pressed={view === 'list'}
-          onClick={() => updateFilters({ view: 'list' })}
+          onClick={returnToList}
         >
           {tools.list}
         </button>
@@ -530,10 +554,7 @@ export default function PrefectureExplorer({
               )}
               <button
                 type="button"
-                onClick={() => {
-                  revealResults.current = true
-                  updateFilters({ view: 'list' })
-                }}
+                onClick={returnToList}
               >
                 {tools.returnResults}
               </button>
@@ -613,7 +634,7 @@ export default function PrefectureExplorer({
                 {tools.placeResults} ({foundPlaces.length})
               </h2>
               <ul>
-                {foundPlaces.slice(start, start + 12).map((place) => (
+                {foundPlaces.slice(start, start + resultsPerPage).map((place) => (
                   <li
                     key={place.id}
                     data-selected={
@@ -665,7 +686,7 @@ export default function PrefectureExplorer({
                 className="prefecture-grid"
                 aria-labelledby="search-results-heading"
               >
-                {filtered.slice(start, start + 12).map((p) => (
+                {filtered.slice(start, start + resultsPerPage).map((p) => (
                   <li
                     className="prefecture-card depth-surface"
                     key={p.slug}

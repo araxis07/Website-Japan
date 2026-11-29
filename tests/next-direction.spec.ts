@@ -116,6 +116,61 @@ test('returning from a direct map or a removed result restores focus to visible 
   await expect(page.locator('#search-results-heading')).toBeInViewport()
 })
 
+for (const scope of ['places', 'prefectures'] as const)
+test(`${scope} map handoffs reveal the selected filtered result page without overriding manual paging or Back`, async ({ page }) => {
+  const type = scope === 'places' ? 'museum' : 'culture'
+  const rows = page.locator(scope === 'places' ? '.place-search-results li' : '.prefecture-card')
+  const titles = rows.locator(scope === 'places' ? ':scope > a' : 'h3 > a')
+  await page.goto(`/en/explore?scope=${scope}&view=list&type=${type}&page=2`)
+  await expect(page.locator('.results-pagination [role="status"]')).toContainText('Page 2 /')
+  const href = (await titles.first().getAttribute('href'))!
+  const name = (await titles.first().textContent())!
+  const selection = scope === 'places'
+    ? places.find((place) => placePath(place, 'en') === href)!.id
+    : href.slice(href.lastIndexOf('/') + 1)
+  const initialURL = page.url()
+  const params = new URL(initialURL).searchParams
+  params.set('view', 'map')
+  params.set('page', '1')
+  params.set('place', selection)
+  const mapURL = `/en/explore?${params}`
+  const selectedLink = titles.filter({ hasText: name })
+
+  for (const handoff of ['return', 'list'] as const) {
+    await page.goto(mapURL)
+    await expect(page.locator('.prefecture-preview h2')).toHaveText(name)
+    const action = handoff === 'return'
+      ? page.locator('.prefecture-preview').getByRole('button', { name: en.tools.returnResults, exact: true })
+      : page.getByRole('button', { name: en.tools.list, exact: true })
+    await action.click()
+    await expect(selectedLink).toBeFocused()
+    await expect(selectedLink).toBeInViewport()
+    const returned = new URL(page.url()).searchParams
+    expect(Object.fromEntries(['scope', 'view', 'type', 'page', 'place'].map((key) => [key, returned.get(key)]))).toEqual({
+      scope, view: 'list', type, page: '2', place: selection,
+    })
+    if (handoff === 'return') {
+      const returnedURL = page.url()
+      await page.getByRole('button', { name: en.tools.previousPage, exact: true }).click()
+      await expect(page.locator('#search-results-heading')).toBeFocused()
+      await expect(page.locator('.results-pagination [role="status"]')).toContainText('Page 1 /')
+      await page.goBack()
+      await expect(page).toHaveURL(returnedURL)
+      await expect(selectedLink).toBeVisible()
+      await page.goBack()
+      await expect(page).toHaveURL(initialURL)
+    }
+  }
+
+  params.set('page', '2')
+  params.set('place', 'not-a-catalog-selection')
+  await page.goto(`/en/explore?${params}`)
+  await page.locator('.prefecture-preview').getByRole('button', { name: en.tools.returnResults, exact: true }).click()
+  await expect(page.locator('#search-results-heading')).toBeFocused()
+  expect(new URL(page.url()).searchParams.get('page')).toBe('2')
+  await expect(page.locator('.results-pagination [role="status"]')).toContainText('Page 2 /')
+})
+
 test('mobile place sheets save the selected canonical place and Undo restores the prior plan in every language', async ({
   page,
 }) => {
@@ -201,6 +256,17 @@ test('closing a mobile prefecture sheet returns keyboard focus to the replacemen
   expect(params.get('place')).toBe('okinawa')
   expect(params.get('q')).toBeNull()
   await original!.dispose()
+  const back = page.locator('.prefecture-preview').getByRole('button', { name: en.tools.returnResults, exact: true })
+  await back.focus()
+  await page.keyboard.press('Enter')
+  const result = page.locator('.prefecture-card[data-selected="true"] h3 > a')
+  await expect(result).toHaveAttribute('href', '/en/prefectures/okinawa')
+  await expect(result).toBeFocused()
+  await expect(result).toBeInViewport()
+  const returned = new URL(page.url()).searchParams
+  expect(returned.get('scope')).toBe('prefectures')
+  expect(returned.get('view')).toBe('list')
+  expect(returned.get('page')).toBe('4')
 })
 
 test('navigation current states agree across desktop, mobile tasks and the menu for routes and hashes', async ({ page }) => {
