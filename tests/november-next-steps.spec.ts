@@ -1,8 +1,9 @@
-import { test, expect, openDetails } from './fixtures'
+import { test, expect, openDetails, expectElementBeforeText } from './fixtures'
 import { emptyTrip, tripKey } from '../src/lib/trip'
 import { places, mapUrl } from '../src/data/places'
 import { prefectures } from '../src/data/prefectures'
 import plans from '../src/data/prefecture-plans.json'
+import { visitDetails } from '../src/data/visit-details'
 import en from '../src/i18n/dictionaries/en.json'
 import ja from '../src/i18n/dictionaries/ja.json'
 import th from '../src/i18n/dictionaries/th.json'
@@ -241,12 +242,40 @@ test('regional alternatives have source-scoped hours, reusable identities and ex
   }
 })
 
-test('static guide anchors remain usable without JavaScript', async ({ browser }) => {
+test('static guide anchors and time-bound booking evidence remain usable without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ baseURL: 'http://localhost:3100', javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
   const page = await context.newPage()
   await page.goto('/th/prefectures/kyoto#suggested-plan')
   await expect(page.locator('.site-header')).toHaveCSS('position', 'static')
   await expect(page.locator('#suggested-plan > h2')).toBeInViewport()
   expect((await page.locator('#suggested-plan').boundingBox())!.y).toBeGreaterThanOrEqual(0)
+  for (const [id, through, source] of [
+    ['kyoto-museum', '2026-11-29', 'https://www.kyohaku.go.jp/eng/'],
+    ['kiyomizu', '2026-11-30', 'https://www.kiyomizudera.or.jp/event/yakan.php'],
+  ] as const) {
+    const details = page.locator(`#place-${id} > .visit-details`)
+    await openDetails(details)
+    const booking = details.locator('.visit-facts > div').filter({ has: page.getByText(th.tools.booking, { exact: true }) })
+    await expect(booking).not.toHaveAttribute('data-review-status')
+    const lead = booking.locator('dd > :first-child')
+    await expect(lead).toContainText(th.tools.reviewDue)
+    await expect(lead).toContainText(th.tools.validThrough)
+    await expect(lead.locator('time').first()).toHaveAttribute('datetime', '2026-11-19')
+    await expect(lead.locator('time').last()).toHaveAttribute('datetime', through)
+    await expect(booking.locator('a')).toHaveCount(1)
+    await expect(lead.locator('a')).toHaveAttribute('href', source)
+    await expectElementBeforeText(booking, '.field-source a', visitDetails[id].booking!.th)
+    if (id === 'kyoto-museum') {
+      const hours = details.locator('.visit-facts > div').filter({ has: page.getByText(th.tools.hours, { exact: true }) })
+      await expect(hours).toHaveAttribute('data-review-status', 'reviewed')
+      await expect(hours).not.toContainText(th.tools.reviewDue)
+    }
+  }
+  const gion = page.locator('#place-gion > .visit-details')
+  await openDetails(gion)
+  const ordinary = gion.locator('.visit-facts > div').filter({ has: page.getByText(th.tools.booking, { exact: true }) })
+  await expect(ordinary).toHaveAttribute('data-review-status', 'notApplicable')
+  await expect(ordinary).not.toContainText(th.tools.reviewDue)
+  await expectElementBeforeText(ordinary, '.field-source a', visitDetails.gion.notApplicable!.booking!.reason.th, false)
   await context.close()
 })

@@ -42,9 +42,10 @@ export default function VisitFacts({
         const applicability = fieldApplicability(visit, field, visitDate)
         const note =
           visit?.[field]?.[lang] || visit?.notApplicable?.[field]?.reason[lang]
+        const unresolved = !date && field === 'booking' && Boolean(review.validThrough)
         const expired = review.status === 'expired'
         const outside = applicability === 'outsidePeriod'
-        const caution = expired || outside
+        const caution = unresolved || expired || outside
         const periods = applicability && visit && (
           <p className="source-note" data-applicability={applicability}>
             {visitDate && applicability !== 'dateNeeded' && (
@@ -73,9 +74,9 @@ export default function VisitFacts({
         const source = note && visit && (
           <small className="field-source">
             <span>
-              {review.status === 'expired'
+              {expired
                 ? tools.claimExpired
-                : review.status === 'overdue'
+                : unresolved || review.status === 'overdue'
                   ? tools.reviewDue
                   : review.status === 'notApplicable'
                     ? tools.notApplicable
@@ -97,10 +98,10 @@ export default function VisitFacts({
           </small>
         )
         return (
-          <div key={field} data-review-status={review.status} data-caution={caution ? '' : undefined}>
+          <div key={field} data-review-status={unresolved ? undefined : review.status} data-caution={caution ? '' : undefined}>
             <dt>{tools[field]}</dt>
             <dd>
-              {expired && source}
+              {(expired || (unresolved && !outside)) && source}
               {caution && periods}
               {outside && !expired && source}
               {note || tools.verify}
