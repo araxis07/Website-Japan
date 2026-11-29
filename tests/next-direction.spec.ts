@@ -176,6 +176,33 @@ test('mobile place sheets save the selected canonical place and Undo restores th
   }
 })
 
+test('closing a mobile prefecture sheet returns keyboard focus to the replacement selected marker after zooming', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/en/explore?scope=prefectures&view=map')
+  const map = page.locator('#explore-map .street-map')
+  await map.scrollIntoViewIfNeeded()
+  const marker = map.getByRole('button', { name: /^\d+\. Okinawa$/ })
+  await expect(marker).toHaveCount(1)
+  const original = await marker.elementHandle()
+  await marker.focus()
+  await page.keyboard.press('Enter')
+  const sheet = page.locator('.map-sheet')
+  await expect(sheet).toHaveAttribute('open', '')
+  await expect.poll(() => original!.evaluate((element) => element.isConnected)).toBe(false)
+  const replacement = map.locator('.street-marker[aria-pressed="true"]')
+  await expect(replacement).toHaveAccessibleName(/^\d+\. Okinawa$/)
+  await page.keyboard.press('Escape')
+  await expect(sheet).not.toHaveAttribute('open')
+  await expect(replacement).toBeFocused()
+  await expect(replacement).toBeInViewport()
+  const params = new URL(page.url()).searchParams
+  expect(params.get('scope')).toBe('prefectures')
+  expect(params.get('view')).toBe('map')
+  expect(params.get('place')).toBe('okinawa')
+  expect(params.get('q')).toBeNull()
+  await original!.dispose()
+})
+
 test('navigation current states agree across desktop, mobile tasks and the menu for routes and hashes', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 })

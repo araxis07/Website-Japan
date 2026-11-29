@@ -86,18 +86,36 @@ test('all eight languages hand keyboard focus to the import review and back on c
   }
 })
 
-for (const action of ['merge', 'replace'] as const) {
-  test(`${action} returns keyboard focus after success and preserves the imported visit`, async ({ page }) => {
-    await page.goto('/en/my-trip')
+for (const [action, lang, copy] of [
+  ['merge', 'en', en], ['replace', 'en', en], ['replace', 'th', th],
+] as const) {
+  test(`${lang} ${action} returns usable keyboard focus after success and preserves the imported visit`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(`/${lang}/my-trip${lang === 'th' ? '#trip-import' : ''}`)
     const input = importInput(page)
     await input.focus()
     await input.setInputFiles(file)
-    const apply = preview(page).getByRole('button', { name: en.tools[action], exact: true })
+    const apply = preview(page).getByRole('button', { name: copy.tools[action], exact: true })
     if (action === 'replace') page.once('dialog', (dialog) => dialog.accept())
     await apply.focus()
     await page.keyboard.press('Enter')
     await expect(preview(page)).toHaveCount(0)
     await expect(input).toBeFocused()
+    await page.evaluate(() => new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    }))
+    await expect.poll(() => input.evaluate((element) => {
+      const rect = element.getBoundingClientRect()
+      const header = document.querySelector('.site-header')!.getBoundingClientRect()
+      const notices = document.querySelector('.trip-notices')?.getBoundingClientRect()
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      return {
+        visible: rect.top >= header.bottom && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth,
+        uncovered: !notices || rect.bottom <= notices.top || rect.top >= notices.bottom || rect.right <= notices.left || rect.left >= notices.right,
+        receivesPointer: hit === element || (hit !== null && element.contains(hit)),
+        top: rect.top, bottom: rect.bottom, headerBottom: header.bottom,
+      }
+    })).toMatchObject({ visible: true, uncovered: true, receivesPointer: true })
     expect((await stored(page)).items).toEqual(backup.items)
     if (action === 'replace') expect((await stored(page)).title).toBe(backup.title)
   })

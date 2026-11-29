@@ -554,7 +554,25 @@ export default function PrefectureExplorer({
             ref={sheet}
             className="map-sheet"
             aria-label={tools.mapDetails}
-            onClose={() => setFeedbackHost(null)}
+            onClose={() => {
+              setFeedbackHost(null)
+              requestAnimationFrame(() => {
+                // Zoom can replace the marker that opened the dialog.
+                if (
+                  !sheet.current?.isConnected ||
+                  sheet.current.open ||
+                  (document.activeElement !== document.body &&
+                    !sheet.current.contains(document.activeElement))
+                ) return
+                const panel = document.getElementById('explore-map')
+                if (!panel || panel.hidden) return
+                const target =
+                  panel.querySelector<HTMLElement>('.street-marker[aria-pressed="true"]') ??
+                  panel.querySelector<HTMLElement>('.street-map') ??
+                  panel
+                target.focus({ preventScroll: true })
+              })
+            }}
           >
             <button type="button" onClick={() => sheet.current?.close()}>
               {tools.closeMap}

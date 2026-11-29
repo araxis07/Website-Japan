@@ -29,15 +29,28 @@ export default function TripTools() {
   } | null>(null)
   const importInput = useRef<HTMLInputElement>(null)
   const previewHeading = useRef<HTMLHeadingElement>(null)
+  const restoreImportFocus = useRef(false)
   useEffect(() => {
-    if (incoming && document.activeElement === importInput.current)
-      previewHeading.current?.focus()
+    const input = importInput.current
+    if (incoming) {
+      if (document.activeElement === input) previewHeading.current?.focus()
+    } else if (restoreImportFocus.current) {
+      // The restored itinerary can move the file input when the preview closes.
+      restoreImportFocus.current = false
+      if (input && document.activeElement === document.body) {
+        input.focus({ preventScroll: true })
+        const frame = requestAnimationFrame(() => {
+          if (document.activeElement === input)
+            input.scrollIntoView({ block: 'center', behavior: 'instant' })
+        })
+        return () => cancelAnimationFrame(frame)
+      }
+    }
   }, [incoming])
   const closeImport = (origin: HTMLButtonElement, restoreLostFocus = false) => {
-    if (
+    restoreImportFocus.current =
       document.activeElement === origin ||
       (restoreLostFocus && document.activeElement === document.body)
-    ) importInput.current?.focus()
     setIncoming(null)
   }
   useEffect(() => {
