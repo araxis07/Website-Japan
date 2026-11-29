@@ -61,10 +61,23 @@ export function offlineTrip(
         : review.status === 'overdue'
           ? tools.reviewDue
           : tools.reviewCurrent
-    const booking =
-      visit.booking && applicability
-        ? `<h4>${escape(tools.booking)}</h4><p>${escape(visit.booking[lang])}</p><p data-applicability="${escape(applicability)}">${visitDate && applicability !== 'dateNeeded' ? `<time datetime="${escape(visitDate)}">${escape(visitDate)}</time> · ` : ''}${escape(applicabilityCopy)}</p><p>${escape(tools.eventPeriods)}: ${source.applicablePeriods!.map(({ from, through }) => `<time datetime="${escape(from)}">${escape(from)}</time>–<time datetime="${escape(through)}">${escape(through)}</time>`).join('; ')}</p><p data-review-status="${escape(review.status)}">${escape(reviewCopy)} · <a href="${escape(source.source)}">${escape(tools.official)}</a> · <time datetime="${escape(source.reviewedAt)}">${escape(source.reviewedAt)}</time>${source.validThrough ? ` · ${escape(tools.validThrough)}: <time datetime="${escape(source.validThrough)}">${escape(source.validThrough)}</time>` : ''}</p>`
+    let booking = ''
+    if (visit.booking && applicability) {
+      const expired = review.status === 'expired'
+      const outsidePeriod = applicability === 'outsidePeriod'
+      const original = `<p>${escape(visit.booking[lang])}</p>`
+      const plannedDate = visitDate && applicability !== 'dateNeeded'
+        ? `<time datetime="${escape(visitDate)}">${escape(visitDate)}</time> · `
         : ''
+      const dateNotice = `<p data-applicability="${escape(applicability)}">${plannedDate}${outsidePeriod ? `<strong>${escape(applicabilityCopy)}</strong>` : escape(applicabilityCopy)}</p>`
+      const periods = `<p>${escape(tools.eventPeriods)}: ${source.applicablePeriods!.map(({ from, through }) => `<time datetime="${escape(from)}">${escape(from)}</time>–<time datetime="${escape(through)}">${escape(through)}</time>`).join('; ')}</p>`
+      const status = `<p data-review-status="${escape(review.status)}">${expired ? `<strong>${escape(reviewCopy)}</strong>` : escape(reviewCopy)} · <a href="${escape(source.source)}">${escape(tools.official)}</a> · <time datetime="${escape(source.reviewedAt)}">${escape(source.reviewedAt)}</time>${source.validThrough ? ` · ${escape(tools.validThrough)}: <time datetime="${escape(source.validThrough)}">${escape(source.validThrough)}</time>` : ''}</p>`
+      booking = `<h4>${escape(tools.booking)}</h4>${expired
+        ? status + dateNotice + original + periods
+        : outsidePeriod
+          ? dateNotice + status + original + periods
+          : original + dateNotice + periods + status}`
+    }
     return `<div class="offline-visit-guidance" data-place-id="${escape(place.id)}">${approach ? `<p class="offline-approach"><a href="${escape(approach.source)}">${escape(approach.label[lang])}</a><br>${escape(approach.note[lang])}<br>${escape(tools.reviewCurrent)} · <time datetime="${escape(approachSource.reviewedAt)}">${escape(approachSource.reviewedAt)}</time></p>` : ''}${booking}</div>`
   }
   const dayLabel = (day: number) =>

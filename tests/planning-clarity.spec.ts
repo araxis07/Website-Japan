@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import type { Download, Page } from '@playwright/test'
-import { readStorage, test, expect, openDetails } from './fixtures'
+import { readStorage, test, expect, openDetails, expectElementBeforeText, getTestDictionary } from './fixtures'
 import { emptyTrip, tripKey, type Trip } from '../src/lib/trip'
 import { fieldReview, visitDetails, visitSource, type Visit } from '../src/data/visit-details'
 import { i18n } from '../src/i18n/config'
@@ -492,9 +492,23 @@ test('expired event claims, current checks and unknown facts remain distinct in 
   page,
 }) => {
   test.setTimeout(60_000)
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /hydration|hydrated|server rendered HTML/i.test(message.text())) errors.push(message.text())
+  })
+  await page.clock.setFixedTime(new Date('2026-11-29T14:59:59Z'))
+  await page.goto('/en/prefectures/kyoto#place-kyoto-museum')
+  const boundaryMuseum = page.locator('#place-kyoto-museum > .visit-details')
+  await openDetails(boundaryMuseum)
+  const boundaryBooking = boundaryMuseum.locator('.visit-facts > div').filter({ has: page.getByText(en.tools.booking, { exact: true }) })
+  await expect(boundaryBooking).toHaveAttribute('data-review-status', 'reviewed')
+  await expect(boundaryBooking).not.toContainText(en.tools.claimExpired)
+  await expectElementBeforeText(boundaryBooking, '.field-source a', visitDetails['kyoto-museum'].booking!.en, false)
   // November 30 begins in Japan while the UTC date is still November 29.
   await page.clock.setFixedTime(new Date('2026-11-29T15:00:00Z'))
-  for (const [lang, copy] of languages) {
+  for (const lang of i18n.locales) {
+    const copy = getTestDictionary(lang)
     await page.goto(`/${lang}/prefectures/kyoto#place-kyoto-museum`)
     const museum = page.locator('#place-kyoto-museum > .visit-details')
     await openDetails(museum)
@@ -503,6 +517,8 @@ test('expired event claims, current checks and unknown facts remain distinct in 
     })
     await expect(booking).toHaveAttribute('data-review-status', 'expired')
     await expect(booking).toContainText(copy.tools.claimExpired)
+    await expect(booking.locator('dd > :first-child')).toContainText(copy.tools.claimExpired)
+    await expect(booking.locator('dd > :first-child a')).toHaveAttribute('href', 'https://www.kyohaku.go.jp/eng/')
     await expect(booking).toContainText(copy.tools.validThrough)
     await expect(booking.locator('time[datetime="2026-11-19"]')).toBeVisible()
     await expect(booking.locator('.field-source time[datetime="2026-11-29"]')).toBeVisible()
@@ -510,6 +526,9 @@ test('expired event claims, current checks and unknown facts remain distinct in 
       'href',
       'https://www.kyohaku.go.jp/eng/',
     )
+    await expectElementBeforeText(booking, '.field-source', visitDetails['kyoto-museum'].booking![lang])
+    await expectElementBeforeText(booking, '.field-source a', visitDetails['kyoto-museum'].booking![lang])
+    await expectElementBeforeText(booking, '[data-applicability]', visitDetails['kyoto-museum'].booking![lang])
     const hours = museum.locator('.visit-facts > div').filter({
       has: page.getByText(copy.tools.hours, { exact: true }),
     })
@@ -524,6 +543,7 @@ test('expired event claims, current checks and unknown facts remain distinct in 
     await expect(currentBooking).toContainText(copy.tools.reviewCurrent)
     await expect(currentBooking.locator('.field-source time').first()).toHaveAttribute('datetime', '2026-11-19')
     await expect(currentBooking).not.toContainText(copy.tools.claimExpired)
+    await expectElementBeforeText(currentBooking, '.field-source a', visitDetails.kiyomizu.booking![lang], false)
     const inari = page.locator(
       '[id="place-pref:kyoto:fushimi-inari-taisha"] > .visit-details',
     )
@@ -535,4 +555,14 @@ test('expired event claims, current checks and unknown facts remain distinct in 
     await expect(unknown).toContainText(copy.tools.verify)
     await expect(unknown.locator('.field-source')).toHaveCount(0)
   }
+  await page.clock.setFixedTime(new Date('2026-11-30T15:00:00Z'))
+  await page.goto('/en/prefectures/kyoto#place-kiyomizu')
+  const expiredTemple = page.locator('#place-kiyomizu > .visit-details')
+  await openDetails(expiredTemple)
+  const expiredBooking = expiredTemple.locator('.visit-facts > div').filter({ has: page.getByText(en.tools.booking, { exact: true }) })
+  await expect(expiredBooking).toHaveAttribute('data-review-status', 'expired')
+  await expect(expiredBooking.locator('dd > :first-child')).toContainText(en.tools.claimExpired)
+  await expect(expiredBooking.locator('.field-source time').last()).toHaveAttribute('datetime', '2026-11-30')
+  await expectElementBeforeText(expiredBooking, '.field-source a', visitDetails.kiyomizu.booking!.en)
+  expect(errors).toEqual([])
 })

@@ -42,64 +42,70 @@ export default function VisitFacts({
         const applicability = fieldApplicability(visit, field, visitDate)
         const note =
           visit?.[field]?.[lang] || visit?.notApplicable?.[field]?.reason[lang]
+        const expired = review.status === 'expired'
+        const outside = applicability === 'outsidePeriod'
+        const caution = expired || outside
+        const periods = applicability && visit && (
+          <p className="source-note" data-applicability={applicability}>
+            {visitDate && applicability !== 'dateNeeded' && (
+              <>
+                <time dateTime={visitDate}>{visitDate}</time> ·{' '}
+              </>
+            )}
+            {applicability === 'dateNeeded'
+              ? tools.visitDateNeeded
+              : applicability === 'inPeriod'
+                ? tools.visitDateInPeriod
+                : <strong>{tools.visitDateOutsidePeriod}</strong>}
+            <br />
+            {tools.eventPeriods}:{' '}
+            {visitSource(visit, field).applicablePeriods!.map(
+              ({ from, through }, index) => (
+                <span key={from}>
+                  {index > 0 && '; '}
+                  <time dateTime={from}>{from}</time>–
+                  <time dateTime={through}>{through}</time>
+                </span>
+              ),
+            )}
+          </p>
+        )
+        const source = note && visit && (
+          <small className="field-source">
+            <span>
+              {review.status === 'expired'
+                ? tools.claimExpired
+                : review.status === 'overdue'
+                  ? tools.reviewDue
+                  : review.status === 'notApplicable'
+                    ? tools.notApplicable
+                    : tools.reviewCurrent}
+            </span>
+            {' · '}
+            <a href={visitSource(visit, field).source}>
+              {tools.official} ↗
+            </a>
+            {' · '}
+            <time dateTime={review.reviewedAt}>{review.reviewedAt}</time>
+            {review.validThrough && (
+              <>
+                {' · '}
+                {tools.validThrough}:{' '}
+                <time dateTime={review.validThrough}>{review.validThrough}</time>
+              </>
+            )}
+          </small>
+        )
         return (
-          <div key={field} data-review-status={review.status}>
+          <div key={field} data-review-status={review.status} data-caution={caution ? '' : undefined}>
             <dt>{tools[field]}</dt>
             <dd>
+              {expired && source}
+              {caution && periods}
+              {outside && !expired && source}
               {note || tools.verify}
-              {applicability && visit && (
-                <p className="source-note" data-applicability={applicability}>
-                  {visitDate && applicability !== 'dateNeeded' && (
-                    <>
-                      <time dateTime={visitDate}>{visitDate}</time> ·{' '}
-                    </>
-                  )}
-                  {applicability === 'dateNeeded'
-                    ? tools.visitDateNeeded
-                    : applicability === 'inPeriod'
-                      ? tools.visitDateInPeriod
-                      : tools.visitDateOutsidePeriod}
-                  <br />
-                  {tools.eventPeriods}:{' '}
-                  {visitSource(visit, field).applicablePeriods!.map(
-                    ({ from, through }, index) => (
-                      <span key={from}>
-                        {index > 0 && '; '}
-                        <time dateTime={from}>{from}</time>–
-                        <time dateTime={through}>{through}</time>
-                      </span>
-                    ),
-                  )}
-                </p>
-              )}
-              {note && visit && (
-                <small className="field-source">
-                  <span>
-                    {review.status === 'expired'
-                      ? tools.claimExpired
-                      : review.status === 'overdue'
-                        ? tools.reviewDue
-                        : review.status === 'notApplicable'
-                          ? tools.notApplicable
-                          : tools.reviewCurrent}
-                  </span>
-                  {' · '}
-                  <a href={visitSource(visit, field).source}>
-                    {tools.official} ↗
-                  </a>
-                  {' · '}
-                  <time dateTime={review.reviewedAt}>{review.reviewedAt}</time>
-                  {review.validThrough && (
-                    <>
-                      {' · '}
-                      {tools.validThrough}:{' '}
-                      <time dateTime={review.validThrough}>
-                        {review.validThrough}
-                      </time>
-                    </>
-                  )}
-                </small>
-              )}
+              {!caution && periods}
+              {!caution && source}
             </dd>
           </div>
         )

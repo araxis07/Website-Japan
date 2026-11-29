@@ -535,6 +535,13 @@ html[data-motion='still'] *::after {
   margin-top: 0.6rem;
   font-size: 0.8rem;
 }
+.visit-facts [data-caution] .field-source,
+.visit-facts [data-caution] [data-applicability] {
+  font-size: 0.9rem;
+}
+.visit-facts [data-review-status='expired'] .field-source > span {
+  font-weight: 600;
+}
 .arrival-guides details {
   padding-block: 0.8rem;
   border-top: 1px solid var(--line);

@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test'
-import { readStorage, test, expect, openDetails } from './fixtures'
+import { readStorage, test, expect, openDetails, expectElementBeforeText, getTestDictionary } from './fixtures'
 import { emptyTrip, tripKey, publicTrip, type Trip } from '../src/lib/trip'
 import { offlineTrip } from '../src/lib/trip-export'
+import { visitDetails } from '../src/data/visit-details'
+import { i18n } from '../src/i18n/config'
 import en from '../src/i18n/dictionaries/en.json'
 import ja from '../src/i18n/dictionaries/ja.json'
 import th from '../src/i18n/dictionaries/th.json'
@@ -268,8 +270,20 @@ test('offline Kyoto guidance follows each visit date while shared copies redact 
     ],
   }
   const original = JSON.stringify(trip)
-  for (const [lang, copy] of languages) {
-    const first = offlineTrip(trip, lang, copy.trip, copy.tools)
+  for (const lang of i18n.locales) {
+    const copy = getTestDictionary(lang)
+    const render = (value: Trip, instant = '2026-11-29T15:00:00Z') => {
+      const RealDate = globalThis.Date
+      try {
+        globalThis.Date = new Proxy(RealDate, {
+          construct: (target, args) => Reflect.construct(target, args.length ? args : [instant]),
+        })
+        return offlineTrip(value, lang, copy.trip, copy.tools)
+      } finally {
+        globalThis.Date = RealDate
+      }
+    }
+    const first = render(trip)
     await page.setContent(first)
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     await expect(page.locator('.offline-snapshot')).toContainText(
@@ -277,7 +291,7 @@ test('offline Kyoto guidance follows each visit date while shared copies redact 
     )
     await expect(page.locator('.offline-snapshot time')).toHaveAttribute(
       'datetime',
-      /^\d{4}-\d{2}-\d{2}$/,
+      '2026-11-30',
     )
     const kiyomizu = page.locator(
       '.offline-visit-guidance[data-place-id="kiyomizu"]',
@@ -296,6 +310,21 @@ test('offline Kyoto guidance follows each visit date while shared copies redact 
     await expect(museum.locator('[data-applicability="inPeriod"]')).toHaveCount(
       2,
     )
+    const museumNote = visitDetails['kyoto-museum'].booking![lang]
+    const templeNote = visitDetails.kiyomizu.booking![lang]
+    await expect(museum.first().locator('[data-review-status]')).toHaveAttribute('data-review-status', 'expired')
+    await expect(museum.first().locator('[data-review-status]')).toContainText(copy.tools.claimExpired)
+    await expect(museum.first().locator('h4 + p')).toHaveAttribute('data-review-status', 'expired')
+    await expect(kiyomizu.first().locator('h4 + p')).toHaveAttribute('data-applicability', 'outsidePeriod')
+    await expectElementBeforeText(museum.first(), '[data-review-status]', museumNote)
+    await expectElementBeforeText(museum.first(), '[data-review-status] a', museumNote)
+    await expectElementBeforeText(museum.first(), '[data-applicability]', museumNote)
+    await expectElementBeforeText(kiyomizu.first(), '[data-applicability]', templeNote)
+    await expectElementBeforeText(kiyomizu.first(), '[data-review-status] a', templeNote)
+    await expectElementBeforeText(kiyomizu.nth(1), '[data-review-status] a', templeNote, false)
+    await expect(museum.first().locator('[data-review-status] a')).toHaveAttribute('href', 'https://www.kyohaku.go.jp/eng/')
+    await expect(museum.first().locator('[data-review-status] time').first()).toHaveAttribute('datetime', '2026-11-19')
+    await expect(museum.first().locator('[data-review-status] time').last()).toHaveAttribute('datetime', '2026-11-29')
     await expect(
       kiyomizu.first().locator('.offline-approach a'),
     ).toHaveAttribute('href', 'https://www.kiyomizudera.or.jp/access.php')
@@ -318,13 +347,12 @@ test('offline Kyoto guidance follows each visit date while shared copies redact 
     expect(first).toContain('&lt;script&gt;')
     expect(await page.evaluate(() => 'exportInjected' in window)).toBe(false)
 
+    await page.setContent(render(trip, '2026-11-29T14:59:59Z'))
+    await expect(museum.first().locator('[data-review-status]')).toHaveAttribute('data-review-status', 'reviewed')
+    await expectElementBeforeText(museum.first(), '[data-review-status] a', museumNote, false)
+
     await page.setContent(
-      offlineTrip(
-        { ...trip, startDate: '2026-11-29' },
-        lang,
-        copy.trip,
-        copy.tools,
-      ),
+      render({ ...trip, startDate: '2026-11-29' }),
     )
     await expect(
       kiyomizu.locator('[data-applicability="inPeriod"]'),
@@ -347,7 +375,14 @@ test('offline Kyoto guidance follows each visit date while shared copies redact 
       snapshot!,
     )
 
-    const shared = offlineTrip(publicTrip(trip), lang, copy.trip, copy.tools)
+    await page.setContent(render(trip, '2026-11-30T15:00:00Z'))
+    await expect(page.locator('.offline-snapshot time')).toHaveAttribute('datetime', '2026-12-01')
+    await expect(kiyomizu.first().locator('[data-review-status]')).toHaveAttribute('data-review-status', 'expired')
+    await expectElementBeforeText(kiyomizu.first(), '[data-review-status] a', templeNote)
+    await expectElementBeforeText(kiyomizu.first(), '[data-applicability]', templeNote)
+    await expect(kiyomizu.first().locator('[data-review-status] time').last()).toHaveAttribute('datetime', '2026-11-30')
+
+    const shared = render(publicTrip(trip))
     await page.setContent(shared)
     await expect(page.locator('.offline-visit-guidance')).toHaveCount(4)
     await expect(page.locator('[data-applicability="dateNeeded"]')).toHaveCount(

@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test'
-import { readStorage, test, expect, openDetails } from './fixtures'
+import { readStorage, test, expect, openDetails, expectElementBeforeText, getTestDictionary } from './fixtures'
 import { emptyTrip, tripKey, type Trip } from '../src/lib/trip'
 import { fieldApplicability, visitDetails } from '../src/data/visit-details'
 import { places, placePath } from '../src/data/places'
+import { i18n } from '../src/i18n/config'
 import en from '../src/i18n/dictionaries/en.json'
 import ja from '../src/i18n/dictionaries/ja.json'
 import th from '../src/i18n/dictionaries/th.json'
@@ -364,8 +365,10 @@ test('official approach links and their scope accompany map directions in the tr
   }
 })
 
-for (const [lang, dict] of [['en', en], ['ja', ja], ['th', th]] as const) {
+for (const lang of i18n.locales) {
   test(`${lang} trip displays event booking applicability for the actual visit date`, async ({ page }) => {
+    const dict = getTestDictionary(lang)
+    await page.clock.setFixedTime(new Date('2026-11-29T14:59:59Z'))
     await page.goto(`/${lang}/my-trip`)
     const trip: Trip = {
       ...emptyTrip, days: 2, startDate: '2026-11-20',
@@ -381,10 +384,21 @@ for (const [lang, dict] of [['en', en], ['ja', ja], ['th', th]] as const) {
     await expect(temple).toContainText(dict.tools.visitDateInPeriod)
     await expect(museum).toHaveAttribute('data-applicability', 'inPeriod')
     await expect(museum).toContainText(dict.tools.visitDateInPeriod)
+    const templeBooking = page.locator('li[data-place-id="kiyomizu"] .visit-facts > div').filter({ has: page.getByText(dict.tools.booking, { exact: true }) })
+    const museumBooking = page.locator('li[data-place-id="kyoto-museum"] .visit-facts > div').filter({ has: page.getByText(dict.tools.booking, { exact: true }) })
+    await expectElementBeforeText(templeBooking, '.field-source a', visitDetails.kiyomizu.booking![lang], false)
+    await expectElementBeforeText(museumBooking, '.field-source a', visitDetails['kyoto-museum'].booking![lang], false)
     await seed(page, { ...trip, startDate: '2026-12-01' })
     await expect(temple).toHaveAttribute('data-applicability', 'outsidePeriod')
     await expect(temple).toContainText(dict.tools.visitDateOutsidePeriod)
     await expect(museum).toHaveAttribute('data-applicability', 'outsidePeriod')
+    for (const [booking, id] of [[templeBooking, 'kiyomizu'], [museumBooking, 'kyoto-museum']] as const) {
+      await expect(booking.locator('dd > :first-child')).toHaveAttribute('data-applicability', 'outsidePeriod')
+      await expect(booking.locator('dd > :first-child')).toContainText(dict.tools.visitDateOutsidePeriod)
+      await expectElementBeforeText(booking, '[data-applicability]', visitDetails[id].booking![lang])
+      await expectElementBeforeText(booking, '.field-source a', visitDetails[id].booking![lang])
+      await expect(booking.locator('.field-source a')).toHaveAttribute('href', visitDetails[id].fieldSources!.booking!.source)
+    }
     await seed(page, { ...trip, startDate: undefined })
     await expect(temple).toHaveAttribute('data-applicability', 'dateNeeded')
     await expect(temple).toContainText(dict.tools.visitDateNeeded)
